@@ -30,3 +30,10 @@ Triple-tap sur le logo `P.` pour tester les 3 rôles :
 - Je cherche
 - Je transmets mon logement
 - Propriétaire
+
+
+## Gestes V2
+- Gauche / droite : parcourir les logements, sans les classer.
+- Haut : envoyer dans « Pas intéressé ».
+- Bas : enregistrer le match.
+- Tap : ouvrir la fiche. Une fiche déjà ouverte reste repérée en bleu dans la pile.
