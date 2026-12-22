@@ -13,7 +13,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeou
 
 /* ---------- Ressorts ---------- */
 const live=new Set();let raf=0,last=0;
-function tick(now){const dt=Math.min(.034,Math.max(.001,(now-last)/1000));last=now;for(const s of [...live])s.step(dt);raf=live.size?requestAnimationFrame(tick):0}
+function tick(now){const dt=Math.min(.12,Math.max(.001,(now-last)/1000));last=now;for(const s of [...live])s.step(dt);raf=live.size?requestAnimationFrame(tick):0}
 class Spring{
   constructor(x,cb,o={}){this.x=this.t=x;this.v=0;this.cb=cb;this.k=o.k||260;this.z=o.z||.62;this.eps=o.eps||.2}
   to(t,o={}){this.t=t;if(o.v!=null)this.v=o.v;if(o.k)this.k=o.k;if(o.z)this.z=o.z;this.done=o.done;
@@ -21,7 +21,7 @@ class Spring{
     live.add(this);if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}return this}
   set(x){this.x=this.t=x;this.v=0;this.done=null;live.delete(this);this.cb(x);return this}
   kick(v){return this.to(this.t,{v:this.v+v})}
-  step(dt){const c=2*Math.sqrt(this.k)*this.z,h=dt/4;for(let i=0;i<4;i++){this.v+=(-this.k*(this.x-this.t)-c*this.v)*h;this.x+=this.v*h}
+  step(dt){const c=2*Math.sqrt(this.k)*this.z,q=Math.max(4,Math.ceil(dt/.008)),h=dt/q;for(let i=0;i<q;i++){this.v+=(-this.k*(this.x-this.t)-c*this.v)*h;this.x+=this.v*h}
     if(Math.abs(this.x-this.t)<this.eps&&Math.abs(this.v)<this.eps*30){this.x=this.t;this.v=0;live.delete(this);this.cb(this.x);const d=this.done;this.done=null;d&&d();return}
     this.cb(this.x)}
 }
@@ -77,21 +77,21 @@ const rect=el=>{const a=app().getBoundingClientRect(),r=el.getBoundingClientRect
 const sheets=[];
 function sheet(html,o={}){
   const A=app(),sh=document.createElement('button');sh.className='shade';sh.setAttribute('aria-label','Fermer');
-  const el=document.createElement('section');el.className='sheet '+(o.cls||'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
+  const el=document.createElement('section');el.className='sheet '+(o.top?'from-top ':'')+(o.cls||'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
   el.innerHTML=`<div class="grab"></div><div class="sheet-in">${html}</div>`;
   const z=100+sheets.length*10;sh.style.zIndex=z;el.style.zIndex=z+1;A.append(sh,el);
   const S={el,sh,o,y:0,depth:0,under:sheets[sheets.length-1]||null};sheets.push(S);
   const H=()=>el.offsetHeight-60||1;
-  S.draw=()=>{el.style.transform=`translate3d(0,${S.y.toFixed(1)}px,0) scale(${1-S.depth*.06})`};
+  S.draw=()=>{el.style.transform=`translate3d(0,${(o.top?-S.y:S.y).toFixed(1)}px,0) scale(${1-S.depth*.06})`};
   const sp=S.sp=new Spring(H()+70,y=>{S.y=y;S.draw();const p=clamp(1-y/H(),0,1);sh.style.opacity=p;
-    if(S.under){S.under.depth=p;S.under.draw()}else{const g=stage();g.style.transform=p?`translateY(${p*(14)}px) scale(${1-p*.07})`:'';g.style.borderRadius=p?p*54+'px':''}},{k:230,z:.74});
+    if(S.under){S.under.depth=p;S.under.draw()}else{const g=stage();g.style.transform=p?`translateY(${p*(o.top?46:14)}px) scale(${1-p*.07})`:'';g.style.borderRadius=p?p*54+'px':''}},{k:230,z:.74});
   S.sp.set(H()+70);
   S.close=(v=0)=>{if(S.dead)return;S.dead=true;sh.style.pointerEvents=el.style.pointerEvents='none';sp.to(H()+70,{v,k:260,z:1,done:()=>{sheets.splice(sheets.indexOf(S),1);el.remove();sh.remove();o.onclose&&o.onclose()}})};
   sh.onclick=()=>S.close();
   /* tirer vers le bas pour fermer */
   let d=null;const body=$('.sheet-in',el);
-  const start=(y,grab)=>{d={y0:y,ly:y,t:performance.now(),v:0,grab,on:grab}};
-  const mv=(y,e)=>{if(!d||S.dead)return;const dy=y-d.y0;if(!d.on){if(dy>7&&body.scrollTop<=0){d.on=true;d.y0=y}else{if(Math.abs(dy)>7)d=null;return}}
+  const start=(y,grab)=>{if(o.top)y=-y;d={y0:y,ly:y,t:performance.now(),v:0,grab,on:grab}};
+  const mv=(y,e)=>{if(!d||S.dead)return;if(o.top)y=-y;const dy=y-d.y0;if(!d.on){if(dy>7&&(o.top?body.scrollTop+body.clientHeight>=body.scrollHeight-1:body.scrollTop<=0)){d.on=true;d.y0=y}else{if(Math.abs(dy)>7)d=null;return}}
     if(e.cancelable)e.preventDefault();const n=performance.now();d.v=d.v*.6+.4*(y-d.ly)/Math.max(1,n-d.t)*1000;d.ly=y;d.t=n;const q=y-d.y0;sp.set(q>0?q:q*.16)};
   const end=()=>{if(!d)return;const a=d;d=null;if(!a.on||S.dead)return;if(performance.now()-a.t>80)a.v=0;if(sp.x>H()*.32||a.v>700)S.close(a.v);else sp.to(0,{v:a.v,k:320,z:.6})};
   el.addEventListener('touchstart',e=>{if(e.target.closest('.sld,.nodrag,input,textarea'))return;start(e.touches[0].clientY,!!e.target.closest('.grab'))},{passive:true});
@@ -124,23 +124,17 @@ function slider(o){const el=document.createElement('div');el.className='sld';el.
   txt();requestAnimationFrame(()=>{lx=pos(p());sp.set(0);sp.to(p(),{k:140,z:.6})});inp.oninput=()=>{txt();sp.to(p(),{k:520,z:.5});o.on(+inp.value)};inp.onchange=()=>{buzz(5);sp.to(p());o.end&&o.end(+inp.value)};return el}
 function toggle(on,cb,label){const b=document.createElement('button');b.className='tog'+(on?' on':'');b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',label);b.onclick=()=>{on=!on;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);snd.pop();buzz(5);cb(on)};return b}
 
-/* ---------- Écrans et barre du bas ---------- */
-function tabs(defs,o={}){ /* defs:[{id,label,icon,render(view),scroll}] */
-  const st=stage();$$('.view,.nav',st).forEach(e=>e.remove());let cur=-1;const nav=document.createElement('nav');nav.className='nav';
-  nav.innerHTML=defs.map(d=>`<button data-t="${d.id}">${icon(d.icon)}<span>${d.label}</span></button>`).join('');
-  const vs=defs.map(d=>{const v=document.createElement('main');v.className='view '+(d.scroll?'scroll':'');v.dataset.v=d.id;v.hidden=true;st.append(v);return v});st.append(nav);
-  const bs=$$('button',nav),lq=liquid(nav,bs,o.start||0);
-  const T={defs,nav,get id(){return defs[cur].id},btn:id=>bs[defs.findIndex(d=>d.id===id)],view:id=>vs[defs.findIndex(d=>d.id===id)],
-    refresh(id){const i=id?defs.findIndex(d=>d.id===id):cur;if(i>=0){const v=vs[i],y=v.scrollTop;defs[i].render(v);v.scrollTop=y}},
-    badge(id,n){const b=T.btn(id);if(!b)return;let e=$('.n',b);const was=e?+e.textContent:0;if(!n){e&&e.remove();return}if(!e){e=document.createElement('em');e.className='n';e.style.fontStyle='normal';b.append(e)}e.textContent=n;if(n!==was)gulp(e,.4)},
-    go(id,quiet){const i=typeof id==='number'?id:defs.findIndex(d=>d.id===id);if(i===cur||i<0)return;const p=cur,dir=i>p?1:-1;cur=i;lq.go(i);const v=vs[i];v.hidden=false;v.scrollTop=0;defs[i].render(v,true);
-      if(p>=0){const old=vs[p];if(calm())old.hidden=true;else{old.style.pointerEvents='none';old.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*90}px) scale(.94)`,opacity:0}],{duration:200,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'}).onfinish=a=>{a.target.cancel();old.style.pointerEvents='';if(vs[cur]!==old)old.hidden=true}
-        from(v,{transform:`translateX(${dir*110}px)`},{delay:60})}
-        if(!quiet){snd.pop();buzz(5)}const ic=$('.ic',bs[i]);ic.animate(calm()?[]:[{transform:'translateY(6px) scale(.6)'},{transform:'none'}],{duration:POP.d,easing:POP.e})}
-      enter(v,p>=0?90:200);o.on&&o.on(defs[i].id)}};
-  bs.forEach((b,i)=>b.onclick=()=>i===cur?(vs[i].scrollTo({top:0,behavior:'smooth'}),gulp($('.ic',b))):T.go(i));
-  onBack=()=>{if(cur>0){T.go(0);return true}return false};
-  T.go(o.start||0,true);from(nav,{transform:'translateY(130px)'},{delay:200,ease:POP});return T}
+/* ---------- Ossature : la même dans toutes les applis ----------
+   en haut à droite, les paramètres · en haut, ce qu'on écarte · au centre, une seule chose · en bas, ce qu'on garde */
+function shell(o){const st=stage(),P=o.panes||{},bin=o.bin&&P[o.bin],dk=o.dock;
+  st.innerHTML=`<div class="veil" ${o.veil===false?'style="opacity:0"':''}></div><header class="top"><button class="word press" id="logo" aria-label="${o.word}">${o.word}</button>${bin?`<button class="bin press" data-t="${o.bin}" aria-label="${bin.title}">${icon('x')}<span>${bin.title}</span></button>`:''}<div class="tools">${o.tools.map(t=>`<button class="rnd press" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}</div></header><main class="view ${o.scroll?'scroll':''}" data-v="${o.main}"></main><footer class="dockbar">${dk?`<button class="dock press big" data-t="${dk.id}">${icon(dk.icon)}<b>${dk.label}</b><span class="th3"></span></button>`:''}${o.extra?`<button class="dk2 press" aria-label="${o.extra.label}">${icon(o.extra.icon)}</button>`:''}</footer>`;
+  const v=$('.view',st),op={};const T={get id(){const s=[...sheets].reverse().find(s=>!s.dead&&s.pane);return s?s.pane:o.main},view:v,btn:id=>$(`[data-t="${id}"]`,st)||$(`[data-tool="${id}"]`,st),
+    refresh(){o.render(v);for(const s of sheets)if(s.pane&&!s.dead){const b=$('.sheet-in',s.el),y=b.scrollTop;P[s.pane].render($('.pane',s.el));b.scrollTop=y}},
+    badge(id,n,th){const b=T.btn(id);if(!b)return;let e=$('.n',b);const was=e?+e.textContent:0;if(!n&&e)e.remove();if(n){if(!e){e=document.createElement('em');e.className='n';b.append(e)}e.textContent=n;if(n!==was)gulp(e,.5)}b.classList.toggle('zero',!n);const t=$('.th3',b);if(t&&th!=null&&t._h!==th){t._h=th;t.innerHTML=th;if(n>was)from(t.firstElementChild,{transform:'scale(.2)'},{ease:POP})}},
+    pull(id,p){const b=T.btn(id);if(b){b.classList.toggle('hot',p>.75);b.style.transform=p?`scale(${1+clamp(p,0,1)*(id===o.bin?.35:.07)})`:''}},
+    go(id){if(id===o.main||id===0){closeAll();return}if(T.id===id)return;const q=P[id];if(!q)return;const s=sheet(`<h2 data-in>${q.title}</h2><div class="pane" data-v="${id}"></div>`,{top:q.top,cls:'tall',init:el=>q.render($('.pane',el))});s.pane=id;snd.pop();return s}};
+  $$('[data-t]',st).forEach(b=>b.onclick=()=>T.go(b.dataset.t));$$('[data-tool]',st).forEach((b,i)=>b.onclick=()=>o.tools[i].fn?o.tools[i].fn():T.go(b.dataset.tool));if(o.extra)$('.dk2',st).onclick=o.extra.fn;
+  o.render(v);enter(v,200);from($('.dockbar',st),{transform:'translateY(130px)'},{delay:200,ease:POP});from($('.top',st),{transform:'translateY(-90px)'},{delay:120});return T}
 
 /* ---------- Notification ---------- */
 let tEl,tSp,tT;
@@ -167,26 +161,27 @@ function splash(word){const s=document.createElement('div');s.className='splash'
   return new Promise(r=>setTimeout(()=>{const H=app().offsetHeight,W=app().offsetWidth;r();s.animate([{clipPath:`circle(${H}px at 50% 50%)`},{clipPath:`circle(0 at 50% 50%)`}],{duration:520,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=()=>s.remove()},950))}
 
 /* ---------- Icônes ---------- */
-const I={check:'<path d="M5 12.5l4.6 4.6L19 7.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',gear:'<path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.8"/><circle cx="10" cy="16.5" r="2.8"/>',
+const I={down:'<path d="M12 4.500v14M5.500 12.500L12 19l6.500-6.500"/>',heart:'<path d="M12 20s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.300 12 20 12 20z"/>',check:'<path d="M5 12.5l4.6 4.6L19 7.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',gear:'<path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.8"/><circle cx="10" cy="16.5" r="2.8"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>',bell:'<path d="M4 17.500a8 8 0 0 1 16 0zM12 9.500V6.500M9.500 5.500h5M3 20.500h18"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="5"/><path d="M8 3v4M16 3v4M8 13.500l2.700 2.700 5.300-5"/>',
-  send:'<path d="M12 19.500V5M5.500 11.500L12 5l6.500 6.500"/>',back:'<path d="M9 5L4 10l5 5M4.500 10H14a6 6 0 0 1 0 12h-2" transform="translate(0 -2)"/>',box:'<rect x="3.500" y="4" width="17" height="5" rx="2.500"/><path d="M5 9v7.500a3.500 3.500 0 0 0 3.500 3.500h7a3.500 3.500 0 0 0 3.500-3.500V9M10 13.500h4"/>',
+  send:'<path d="M4.500 12H19M12.500 5.500L19 12l-6.500 6.500"/>',back:'<path d="M9 5L4 10l5 5M4.500 10H14a6 6 0 0 1 0 12h-2" transform="translate(0 -2)"/>',box:'<rect x="3.500" y="4" width="17" height="5" rx="2.500"/><path d="M5 9v7.500a3.500 3.500 0 0 0 3.500 3.500h7a3.500 3.500 0 0 0 3.500-3.500V9M10 13.500h4"/>',
   chat:'<path d="M20.500 11.500a8 8 0 0 1-8.500 7.500 9.500 9.500 0 0 1-3.300-.6L4 20l1.300-3.900a7 7 0 0 1-1.800-4.600A8 8 0 0 1 12 4a8 8 0 0 1 8.500 7.500z"/>',door:'<path d="M5.500 21V10.500a6.500 6.500 0 0 1 13 0V21M3 21h18M14.800 14v.1"/>',key:'<circle cx="8" cy="8" r="4.500"/><path d="M11.300 11.300L20 20M16 16l2.500-2.500"/>',
   tune:'<path d="M4 7.500h16M4 16.500h16"/><circle cx="9" cy="7.500" r="2.800" fill="currentColor"/><circle cx="15.500" cy="16.500" r="2.800" fill="currentColor"/>',home:'<path d="M4 11.500L12 4.500l8 7V17a3.500 3.500 0 0 1-3.500 3.500h-9A3.500 3.500 0 0 1 4 17zM12 15.500v5"/>',card:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.500 10h7M8.500 14h4"/>',people:'<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.6-3.600 3-5.300 6.500-5.300s5.900 1.700 6.500 5.300M16 5.300a3.500 3.500 0 0 1 0 6.400M18.300 14.800c1.800.8 2.900 2.300 3.200 4.700"/>',
   play:'<path d="M8 5.500l10 6.500-10 6.500z" fill="currentColor"/>',shield:'<path d="M12 3.500l7 2.500v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2.200 2.200L15.300 10"/>'};
 const icon=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
 
 /* ---------- Réglages ---------- */
-function settings(o){return sheet(`<h2 data-in>Réglages</h2><div data-in id="sTheme"></div><div data-in style="margin-top:14px"><div class="set">Sons<span id="sSnd"></span></div><div class="set">Vibrations<span id="sBuz"></span></div><div class="set">Animations calmes<span id="sCalm"></span></div></div>
+/* bloc de réglages, ajouté à la fin du panneau personnel */
+function settings(box,o){const el=document.createElement('div');el.innerHTML=`<div class="h3" data-in>Apparence</div><div data-in id="sTheme"></div><div data-in style="margin-top:14px"><div class="set">Sons<span id="sSnd"></span></div><div class="set">Vibrations<span id="sBuz"></span></div><div class="set">Animations calmes<span id="sCalm"></span></div></div>
   <div class="h3" data-in>${o.roleTitle}</div><div data-in id="sRole"></div><div class="h3" data-in>Simulations</div><div class="chips" data-in>${o.sims.map((s,i)=>`<button class="chip press" data-sim="${i}">${s[0]}</button>`).join('')}</div>
-  <div class="stack" data-in style="margin-top:26px">${(o.extra||[]).map((s,i)=>`<button class="btn wide press big" data-x="${i}">${s[0]}</button>`).join('')}</div>`,{init(el,S){
+  <div class="stack" data-in style="margin-top:26px">${(o.extra||[]).map((s,i)=>`<button class="btn wide press big" data-x="${i}">${s[0]}</button>`).join('')}</div>`;box.append(el);
     $('#sTheme',el).append(seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],prefs.theme,(v,at)=>setTheme(v,at),'Thème'));
     const P=(k)=>v=>{prefs[k]=v;store.set('prefs',prefs);if(k==='calm')document.body.classList.toggle('calm',v)};
     $('#sSnd',el).append(toggle(prefs.sound,P('sound'),'Sons'));$('#sBuz',el).append(toggle(prefs.buzz,P('buzz'),'Vibrations'));$('#sCalm',el).append(toggle(prefs.calm,P('calm'),'Animations calmes'));
-    $('#sRole',el).append(seg(o.roles,o.role,v=>{setTimeout(()=>{S.close();o.onRole(v)},calm()?0:260)},o.roleTitle));
-    $$('[data-sim]',el).forEach(b=>b.onclick=()=>{S.close();setTimeout(o.sims[b.dataset.sim][1],calm()?0:330)});
-    $$('[data-x]',el).forEach(b=>b.onclick=()=>o.extra[b.dataset.x][1](S))}})}
+    $('#sRole',el).append(seg(o.roles,o.role,v=>{setTimeout(()=>o.onRole(v),calm()?0:260)},o.roleTitle));
+    $$('[data-sim]',el).forEach(b=>b.onclick=()=>{closeAll();setTimeout(o.sims[b.dataset.sim][1],calm()?0:330)});
+    $$('[data-x]',el).forEach(b=>b.onclick=()=>o.extra[b.dataset.x][1]())}
 function confirm(title,yes,cb){sheet(`<h2 data-in style="font-size:25px;padding-right:20px">${esc(title)}</h2><div class="duo" data-in><button class="btn press" id="no">Annuler</button><button class="btn pri press" id="ok">${esc(yes)}</button></div>`,{init(el,S){$('#no',el).onclick=()=>S.close();$('#ok',el).onclick=()=>{S.close();setTimeout(cb,calm()?0:260)}}})}
 
 applyTheme();if(prefs.calm)document.body.classList.add('calm');
-window.K={$,$$,esc,store,prefs,calm,clamp,wait,Spring,Body,POP,SOFT,WOB,from,enter,gulp,shake,roll,snd,buzz,setTheme,rect,sheet,sheets,closeAll,back,liquid,seg,slider,toggle,tabs,toast,burst,ring,fly,moment,splash,icon,settings,confirm,app,stage};
+window.K={$,$$,esc,store,prefs,calm,clamp,wait,Spring,Body,POP,SOFT,WOB,from,enter,gulp,shake,roll,snd,buzz,setTheme,rect,sheet,sheets,closeAll,back,liquid,seg,slider,toggle,shell,toast,burst,ring,fly,moment,splash,icon,settings,confirm,app,stage};
 })();
