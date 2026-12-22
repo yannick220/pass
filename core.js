@@ -79,7 +79,7 @@ function sheet(html,o={}){
   const A=app(),sh=document.createElement('button');sh.className='shade';sh.setAttribute('aria-label','Fermer');
   const el=document.createElement('section');el.className='sheet '+(o.top?'from-top ':'')+(o.cls||'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
   el.innerHTML=`<div class="grab"></div><div class="sheet-in">${html}</div>`;
-  const z=100+sheets.length*10;sh.style.zIndex=z;el.style.zIndex=z+1;A.append(sh,el);
+  const z=100+sheets.length*10;sh.style.zIndex=z;el.style.zIndex=z+1;A.append(sh,el);const lvl=sheets.filter(x=>!x.dead).length,born=performance.now();/* hauteur selon le contenu, 5/6 de l'écran précédent au plus */el.style.maxHeight=`calc(${Math.max(45,100*Math.pow(5/6,lvl+1)).toFixed(2)}% + 60px)`;
   const S={el,sh,o,y:0,depth:0,under:sheets[sheets.length-1]||null};sheets.push(S);
   const H=()=>el.offsetHeight-60||1;
   S.draw=()=>{el.style.transform=`translate3d(0,${(o.top?-S.y:S.y).toFixed(1)}px,0) scale(${1-S.depth*.06})`};
@@ -87,7 +87,7 @@ function sheet(html,o={}){
     if(S.under){S.under.depth=p;S.under.draw()}else{const g=stage();g.style.transform=p?`translateY(${p*(o.top?46:14)}px) scale(${1-p*.07})`:'';g.style.borderRadius=p?p*54+'px':''}},{k:230,z:.74});
   S.sp.set(H()+70);
   S.close=(v=0)=>{if(S.dead)return;S.dead=true;sh.style.pointerEvents=el.style.pointerEvents='none';sp.to(H()+70,{v,k:260,z:1,done:()=>{sheets.splice(sheets.indexOf(S),1);el.remove();sh.remove();o.onclose&&o.onclose()}})};
-  sh.onclick=()=>S.close();
+  /* le toucher qui vient d'ouvrir le panneau ne doit pas le refermer */sh.onclick=()=>performance.now()-born>450&&S.close();
   /* tirer vers le bas pour fermer */
   let d=null;const body=$('.sheet-in',el);
   const start=(y,grab)=>{if(o.top)y=-y;d={y0:y,ly:y,t:performance.now(),v:0,grab,on:grab}};
@@ -113,7 +113,7 @@ function liquid(box,btns,i0){let blob=$('.blob',box);if(!blob){blob=document.cre
     if(now||cur<0){L.set(a);R.set(z)}else{const right=i>cur;L.to(a,{k:right?170:460,z:.72});R.to(z,{k:right?460:170,z:.72})}cur=i};
   go(i0,true);return{go,re:()=>go(cur,true)}}
 function seg(opts,val,cb,label=''){const el=document.createElement('div');el.className='seg nodrag';el.setAttribute('role','group');if(label)el.setAttribute('aria-label',label);
-  el.innerHTML=opts.map(o=>`<button data-v="${o[0]}">${o[1]}</button>`).join('');const bs=$$('button',el);let lq;
+  el.innerHTML=opts.map(o=>`<button type="button" data-v="${o[0]}">${o[1]}</button>`).join('');const bs=$$('button',el);let lq;
   requestAnimationFrame(()=>lq=liquid(el,bs,Math.max(0,opts.findIndex(o=>o[0]===val))));
   bs.forEach((b,i)=>b.onclick=e=>{lq.go(i);snd.pop();buzz(5);cb(b.dataset.v,{x:e.clientX||rect(b).cx,y:e.clientY||rect(b).cy})});return el}
 function slider(o){const el=document.createElement('div');el.className='sld';el.innerHTML=`<div class="tr"><div class="fl"></div></div><input type="range" min="${o.min}" max="${o.max}" step="${o.step||1}" value="${o.val}" aria-label="${esc(o.label)}"><div class="th"></div>`;
@@ -127,13 +127,13 @@ function toggle(on,cb,label){const b=document.createElement('button');b.classNam
 /* ---------- Ossature : la même dans toutes les applis ----------
    en haut à droite, les paramètres · en haut, ce qu'on écarte · au centre, une seule chose · en bas, ce qu'on garde */
 function shell(o){const st=stage(),P=o.panes||{},bin=o.bin&&P[o.bin],dk=o.dock;
-  st.innerHTML=`<div class="veil" ${o.veil===false?'style="opacity:0"':''}></div><header class="top"><button class="word press" id="logo" aria-label="${o.word}">${o.word}</button>${bin?`<button class="bin press" data-t="${o.bin}" aria-label="${bin.title}">${icon('x')}<span>${bin.title}</span></button>`:''}<div class="tools">${o.tools.map(t=>`<button class="rnd press" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}</div></header><main class="view ${o.scroll?'scroll':''}" data-v="${o.main}"></main><footer class="dockbar">${dk?`<button class="dock press big" data-t="${dk.id}">${icon(dk.icon)}<b>${dk.label}</b><span class="th3"></span></button>`:''}${o.extra?`<button class="dk2 press" aria-label="${o.extra.label}">${icon(o.extra.icon)}</button>`:''}</footer>`;
+  st.innerHTML=`<div class="veil" ${o.veil===false?'style="opacity:0"':''}></div><header class="top">${(o.lead||[]).map(t=>`<button class="rnd press lead" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}${o.word?`<button class="word press" id="logo" aria-label="${o.word}">${o.word}</button>`:''}${bin?`<button class="bin press" data-t="${o.bin}" aria-label="${bin.title}">${icon('x')}<span>${bin.title}</span></button>`:''}<div class="tools">${o.tools.map(t=>`<button class="rnd press" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}</div></header><main class="view ${o.scroll?'scroll':''}" data-v="${o.main}"></main><footer class="dockbar">${dk?`<button class="dock press big" data-t="${dk.id}">${icon(dk.icon)}<b>${dk.label}</b><span class="th3"></span></button>`:''}${o.extra?`<button class="dk2 press" aria-label="${o.extra.label}">${icon(o.extra.icon)}</button>`:''}</footer>`;
   const v=$('.view',st),op={};const T={get id(){const s=[...sheets].reverse().find(s=>!s.dead&&s.pane);return s?s.pane:o.main},view:v,btn:id=>$(`[data-t="${id}"]`,st)||$(`[data-tool="${id}"]`,st),
     refresh(){o.render(v);for(const s of sheets)if(s.pane&&!s.dead){const b=$('.sheet-in',s.el),y=b.scrollTop;P[s.pane].render($('.pane',s.el));b.scrollTop=y}},
     badge(id,n,th){const b=T.btn(id);if(!b)return;let e=$('.n',b);const was=e?+e.textContent:0;if(!n&&e)e.remove();if(n){if(!e){e=document.createElement('em');e.className='n';b.append(e)}e.textContent=n;if(n!==was)gulp(e,.5)}b.classList.toggle('zero',!n);const t=$('.th3',b);if(t&&th!=null&&t._h!==th){t._h=th;t.innerHTML=th;if(n>was)from(t.firstElementChild,{transform:'scale(.2)'},{ease:POP})}},
     pull(id,p){const b=T.btn(id);if(b){b.classList.toggle('hot',p>.75);b.style.transform=p?`scale(${1+clamp(p,0,1)*(id===o.bin?.35:.07)})`:''}},
     go(id){if(id===o.main||id===0){closeAll();return}if(T.id===id)return;const q=P[id];if(!q)return;const s=sheet(`<h2 data-in>${q.title}</h2><div class="pane" data-v="${id}"></div>`,{top:q.top,cls:'tall',init:el=>q.render($('.pane',el))});s.pane=id;snd.pop();return s}};
-  $$('[data-t]',st).forEach(b=>b.onclick=()=>T.go(b.dataset.t));$$('[data-tool]',st).forEach((b,i)=>b.onclick=()=>o.tools[i].fn?o.tools[i].fn():T.go(b.dataset.tool));if(o.extra)$('.dk2',st).onclick=o.extra.fn;
+  $$('[data-t]',st).forEach(b=>b.onclick=()=>T.go(b.dataset.t));$$('[data-tool]',st).forEach(b=>{const t=[...(o.lead||[]),...o.tools].find(x=>x.id===b.dataset.tool);b.onclick=()=>t.fn?t.fn():T.go(t.id)});if(o.extra)$('.dk2',st).onclick=o.extra.fn;
   o.render(v);enter(v,200);from($('.dockbar',st),{transform:'translateY(130px)'},{delay:200,ease:POP});from($('.top',st),{transform:'translateY(-90px)'},{delay:120});return T}
 
 /* ---------- Notification ---------- */
@@ -161,7 +161,7 @@ function splash(word){const s=document.createElement('div');s.className='splash'
   return new Promise(r=>setTimeout(()=>{const H=app().offsetHeight,W=app().offsetWidth;r();s.animate([{clipPath:`circle(${H}px at 50% 50%)`},{clipPath:`circle(0 at 50% 50%)`}],{duration:520,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=()=>s.remove()},950))}
 
 /* ---------- Icônes ---------- */
-const I={down:'<path d="M12 4.500v14M5.500 12.500L12 19l6.500-6.500"/>',heart:'<path d="M12 20s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.300 12 20 12 20z"/>',check:'<path d="M5 12.5l4.6 4.6L19 7.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',gear:'<path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.8"/><circle cx="10" cy="16.5" r="2.8"/>',
+const I={qr:'<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><path d="M14 14h1M19.500 14v2M14 19.500h2M19.500 19.500v.1"/>',pad:'<path d="M6 6v.1M12 6v.1M18 6v.1M6 12v.1M12 12v.1M18 12v.1M12 18v.1" stroke-width="4"/>',book:'<rect x="5" y="3.500" width="14" height="17" rx="4.500"/><circle cx="12" cy="10" r="2.300"/><path d="M8.500 16.500c.6-1.800 1.900-2.600 3.500-2.600s2.900.8 3.500 2.600"/>',padd:'<circle cx="9.500" cy="8.500" r="3.800"/><path d="M2.800 19.800c.7-3.700 3.200-5.500 6.700-5.500s6 1.800 6.700 5.500M19 6.500v6M16 9.500h6"/>',flip:'<path d="M5 10a7.500 7.500 0 0 1 13-3l1.500 1.700M19.500 4.500v4.300h-4.300M19 14a7.500 7.500 0 0 1-13 3l-1.500-1.700M4.500 19.500v-4.300h4.300"/>',up:'<path d="M4 17l5.500-6 4 3.500L20 7M14.500 7H20v5.500"/>',pen:'<path d="M5 19l1-4.500L15.500 5a2.500 2.500 0 0 1 3.500 3.500L9.500 18z"/>',cam:'<path d="M4 9.500A2.500 2.500 0 0 1 6.500 7H8l1.500-2.500h5L16 7h1.500A2.500 2.500 0 0 1 20 9.500v7a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.800" r="3.200"/>',down:'<path d="M12 4.500v14M5.500 12.500L12 19l6.500-6.500"/>',pin:'<path d="M12 21.500c4.200-4.300 7-7.600 7-11.200a7 7 0 1 0-14 0c0 3.600 2.800 6.900 7 11.200z"/><circle cx="12" cy="10.300" r="2.500"/>',heart:'<path d="M12 20s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.300 12 20 12 20z"/>',check:'<path d="M5 12.5l4.6 4.6L19 7.5"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',gear:'<path d="M4 7.5h7M17 7.5h3M4 16.5h3M13 16.5h7"/><circle cx="14" cy="7.5" r="2.8"/><circle cx="10" cy="16.5" r="2.8"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/>',bell:'<path d="M4 17.500a8 8 0 0 1 16 0zM12 9.500V6.500M9.500 5.500h5M3 20.500h18"/>',cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="5"/><path d="M8 3v4M16 3v4M8 13.500l2.700 2.700 5.300-5"/>',
   send:'<path d="M4.500 12H19M12.500 5.500L19 12l-6.500 6.500"/>',back:'<path d="M9 5L4 10l5 5M4.500 10H14a6 6 0 0 1 0 12h-2" transform="translate(0 -2)"/>',box:'<rect x="3.500" y="4" width="17" height="5" rx="2.500"/><path d="M5 9v7.500a3.500 3.500 0 0 0 3.500 3.500h7a3.500 3.500 0 0 0 3.500-3.500V9M10 13.500h4"/>',
   chat:'<path d="M20.500 11.500a8 8 0 0 1-8.500 7.500 9.500 9.500 0 0 1-3.300-.6L4 20l1.300-3.900a7 7 0 0 1-1.800-4.600A8 8 0 0 1 12 4a8 8 0 0 1 8.500 7.500z"/>',door:'<path d="M5.500 21V10.500a6.500 6.500 0 0 1 13 0V21M3 21h18M14.800 14v.1"/>',key:'<circle cx="8" cy="8" r="4.500"/><path d="M11.300 11.300L20 20M16 16l2.500-2.500"/>',
@@ -170,16 +170,11 @@ const I={down:'<path d="M12 4.500v14M5.500 12.500L12 19l6.500-6.500"/>',heart:'<
 const icon=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
 
 /* ---------- Réglages ---------- */
-/* bloc de réglages, ajouté à la fin du panneau personnel */
-function settings(box,o){const el=document.createElement('div');el.innerHTML=`<div class="h3" data-in>Apparence</div><div data-in id="sTheme"></div><div data-in style="margin-top:14px"><div class="set">Sons<span id="sSnd"></span></div><div class="set">Vibrations<span id="sBuz"></span></div><div class="set">Animations calmes<span id="sCalm"></span></div></div>
-  <div class="h3" data-in>${o.roleTitle}</div><div data-in id="sRole"></div><div class="h3" data-in>Simulations</div><div class="chips" data-in>${o.sims.map((s,i)=>`<button class="chip press" data-sim="${i}">${s[0]}</button>`).join('')}</div>
-  <div class="stack" data-in style="margin-top:26px">${(o.extra||[]).map((s,i)=>`<button class="btn wide press big" data-x="${i}">${s[0]}</button>`).join('')}</div>`;box.append(el);
-    $('#sTheme',el).append(seg([['auto','Auto'],['light','Clair'],['dark','Sombre']],prefs.theme,(v,at)=>setTheme(v,at),'Thème'));
+/* bloc apparence, sons, vibrations */
+function settings(box){const el=document.createElement('div');el.innerHTML=`<div data-in id="sTheme"></div><div data-in style="margin-top:14px"><div class="set">Sons<span id="sSnd"></span></div><div class="set">Vibrations<span id="sBuz"></span></div><div class="set">Animations calmes<span id="sCalm"></span></div></div>`;box.append(el);
+    $('#sTheme',el).append(seg([['light','Clair'],['dark','Sombre'],['auto','Auto']],prefs.theme,(v,at)=>setTheme(v,at),'Thème'));
     const P=(k)=>v=>{prefs[k]=v;store.set('prefs',prefs);if(k==='calm')document.body.classList.toggle('calm',v)};
-    $('#sSnd',el).append(toggle(prefs.sound,P('sound'),'Sons'));$('#sBuz',el).append(toggle(prefs.buzz,P('buzz'),'Vibrations'));$('#sCalm',el).append(toggle(prefs.calm,P('calm'),'Animations calmes'));
-    $('#sRole',el).append(seg(o.roles,o.role,v=>{setTimeout(()=>o.onRole(v),calm()?0:260)},o.roleTitle));
-    $$('[data-sim]',el).forEach(b=>b.onclick=()=>{closeAll();setTimeout(o.sims[b.dataset.sim][1],calm()?0:330)});
-    $$('[data-x]',el).forEach(b=>b.onclick=()=>o.extra[b.dataset.x][1]())}
+    $('#sSnd',el).append(toggle(prefs.sound,P('sound'),'Sons'));$('#sBuz',el).append(toggle(prefs.buzz,P('buzz'),'Vibrations'));$('#sCalm',el).append(toggle(prefs.calm,P('calm'),'Animations calmes'))}
 function confirm(title,yes,cb){sheet(`<h2 data-in style="font-size:25px;padding-right:20px">${esc(title)}</h2><div class="duo" data-in><button class="btn press" id="no">Annuler</button><button class="btn pri press" id="ok">${esc(yes)}</button></div>`,{init(el,S){$('#no',el).onclick=()=>S.close();$('#ok',el).onclick=()=>{S.close();setTimeout(cb,calm()?0:260)}}})}
 
 applyTheme();if(prefs.calm)document.body.classList.add('calm');

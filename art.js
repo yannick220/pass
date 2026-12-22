@@ -1,8 +1,9 @@
-/* Illustrations de P. : portes, pièces, clés, maison */
+const {$,$$,esc,store,calm,clamp,Spring,POP,SOFT,from,gulp,shake,roll,snd,buzz,rect,sheet,icon,toast,burst,ring,fly,moment,confirm}=K;
+/* Illustrations de toki : portes, pièces, clés, maison */
 const DC=[['#2F67F6','#1E4BC4'],['#FFB82E','#E09408'],['#FF6F51','#DB4E31'],['#12A983','#0B8465'],['#8B5CF6','#6B3FD4']];
 const dc=h=>DC[(h.id-1)%DC.length];
 /* La pièce derrière la porte dépend des équipements du logement */
-const room=(h,vb='0 30 360 236',par='xMidYMax slice')=>{const[c,d]=dc(h),t=h.tags.join(' '),has=x=>t.includes(x);return `<svg ${par.includes("meet")?"":`data-g3="room:${h.id}"`} class="room" viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">
+const room=(h,vb='0 30 360 236',par='xMidYMax slice')=>{const[c,d]=dc(h),t=h.tags.join(' '),has=x=>t.includes(x);return `<svg ${par.includes("meet")?"":`data-g3="room:${h.id}|${h.tags.join().replace(/[^a-zé]/gi,"")}"`} class="room" viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">
 <rect x="-100" y="-900" width="560" height="1200" fill="${c}"/><rect x="-100" y="-900" width="560" height="1200" class="wallsh"/><rect x="-100" y="236" width="560" height="120" fill="${d}"/>
 <g class="it"><rect x="42" y="42" width="104" height="112" rx="42" fill="#fff"/><clipPath id="W"><rect x="52" y="52" width="84" height="92" rx="33"/></clipPath><g clip-path="url(#W)"><rect x="50" y="50" width="90" height="100" class="sky"/><circle class="sun" cx="112" cy="80" r="14"/><g class="cloud"><rect x="54" y="104" width="46" height="16" rx="8" fill="#fff" opacity=".9"/><circle cx="72" cy="102" r="11" fill="#fff" opacity=".9"/></g></g><rect x="90" y="52" width="8" height="92" fill="#fff"/><rect x="36" y="146" width="116" height="13" rx="6.500" fill="#fff"/></g>
 <g class="it lamp"><circle class="glow" cx="312" cy="112" r="74"/><rect x="308" y="112" width="8" height="136" rx="4" fill="#fff"/><path d="M284 118l10-34a10 10 0 0 1 9-7h18a10 10 0 0 1 9 7l10 34a8 8 0 0 1-8 10h-40a8 8 0 0 1-8-10z" class="shd"/><rect x="290" y="242" width="44" height="11" rx="5.500" fill="#fff"/></g>

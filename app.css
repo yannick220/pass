@@ -61,3 +61,5 @@
 .street>canvas.g3{z-index:1}.row0{position:absolute;inset:0;z-index:2}.g3on.street .arch,.g3on.street .leafd,.g3on.street .mat,.g3on.street .ast{opacity:0}
 .bunch.g3on .rg,.bunch.g3on .kk svg,.bunch.g3on .kk:before{opacity:0}.bunch>canvas.g3{z-index:0}.kk{z-index:1}
 .hs1,.kw,.void>div{position:relative}.g3m{position:absolute;width:0;height:0}
+
+.hsl{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 16px;padding:0 20px;scrollbar-width:none}.hsl .chip{flex:none}

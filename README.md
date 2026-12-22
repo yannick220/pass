@@ -1,6 +1,11 @@
-# P. — le logement se transmet
+# toki — le logement se transmet
 
-Une rue de portes. Chaque match devient une clé sur le trousseau.
+Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
+
+## Trois entrées
+- Je cherche : parcourir la rue, garder, envoyer son dossier
+- Je pars : décrire son logement en six rubriques, puis glisser la clé pour le transmettre
+- Proprio : publier un logement ou confirmer celui de son locataire avec un code, puis choisir un dossier
 
 ## Gestes
 - Gauche ou droite : marcher dans la rue
@@ -9,24 +14,29 @@ Une rue de portes. Chaque match devient une clé sur le trousseau.
 - Toucher : ouvrir la porte
 
 ## Organisation
-- En haut à droite : critères, profil et réglages
-- En haut : ce qu'on écarte
-- Au centre : une mission ou un logement à la fois
+- En haut à gauche : profil, avec les paramètres dans son coin droit
+- En haut à droite : critères
+- En haut au centre : ce qu'on écarte
 - En bas : ce qu'on garde, puis qu'on valide
+
+## Comptes
+Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appareil. Le mot de passe est gardé sous forme d'empreinte salée. Les quatre logements d'exemple ne répondent pas.
 
 ## Fichiers
 - `index.html` : la page
-- `core.css`, `core.js` : le moteur commun à alca et P. (ressorts, panneaux, thèmes, sons)
-- `app.css`, `app.js` : les écrans de l'application
+- `core.css`, `core.js` : le moteur commun à alca et toki (ressorts, panneaux, thèmes, sons)
+- `donnees.js` : les logements d'exemple
+- `compte.css`, `compte.js` : comptes, connexion, photo
+- `amis.js` : amis et messages
+- `app.css`, `app.js` : les écrans
 - `art.js` : les illustrations
-- `pass3d.js` : la 3D, compilée depuis `src3d/`
+- `qr.js`, `pass3d.js` : QR codes et 3D, compilés depuis `src3d/`
 - `fonts/` : Montserrat Alternates
 
-## Tester
-Réglages > Simulations rejoue chaque animation. Les données sont des exemples, gardées sur l'appareil.
-
-## Recompiler la 3D
+## Recompiler
 ```
-cd src3d && npm i three esbuild && npx esbuild pass.js --bundle --minify --format=iife --outfile=../pass3d.js
+cd src3d && npm i three qrcode-generator jsqr esbuild
+npx esbuild pass.js --bundle --minify --format=iife --outfile=../pass3d.js
+npx esbuild qr.js --bundle --minify --format=iife --outfile=../qr.js
 ```
 Sans WebGL, les dessins à plat s'affichent à la place.
