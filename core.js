@@ -6,8 +6,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NS=document.documentElement.dataset.app;
 const store={get(k,d){try{const v=localStorage.getItem(NS+'.'+k);return v?JSON.parse(v):d}catch(_){return d}},set(k,v){try{localStorage.setItem(NS+'.'+k,JSON.stringify(v))}catch(_){}},del(k){try{localStorage.removeItem(NS+'.'+k)}catch(_){}}};
 const prefs=Object.assign({theme:'auto',sound:true,buzz:true,calm:false},store.get('prefs',{}));
-const mq=matchMedia('(prefers-reduced-motion:reduce)');
-const calm=()=>prefs.calm||mq.matches;
+/* l'économie de batterie d'Android demande aussi « moins de mouvement » : seul le réglage de l'appli décide */
+const calm=()=>{const c=!!prefs.calm,d=document.documentElement;if(c!==('calm'in d.dataset))c?d.dataset.calm='':delete d.dataset.calm;return c};calm();
 const app=()=>$('.app'),stage=()=>$('.stage');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,calm()?Math.min(ms,60):ms));
 
@@ -98,6 +98,18 @@ function sheet(html,o={}){
   el.addEventListener('touchmove',e=>mv(e.touches[0].clientY,e),{passive:false});el.addEventListener('touchend',end);el.addEventListener('touchcancel',end);
   $('.grab',el).addEventListener('mousedown',e=>{start(e.clientY,true);const m=x=>mv(x.clientY,x),u=()=>{end();removeEventListener('mousemove',m);removeEventListener('mouseup',u)};addEventListener('mousemove',m);addEventListener('mouseup',u)});
   o.init&&o.init(el,S);sp.set(H()+70);sp.to(0,{v:-900});enter(el,70);el.focus({preventScroll:true});buzz(6);return S}
+/* appui long sur une ligne : elle se décolle et suit le doigt ; lâchée hors du panneau, elle repart */
+function pluck(row,o){let t=0,g=null,d=null,hot=false;const sh=row.closest('.sheet'),A=app();
+  const lift=()=>{if(!d||!row.isConnected)return;if(o.can&&!o.can()){d=null;shake(row);return}const r=rect(row);g=row.cloneNode(true);g.className='row lifted';g.removeAttribute('data-in');g.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px`;A.append(g);row.style.opacity=.18;buzz(18);snd.pop();g.animate(calm()?[]:[{scale:1},{scale:1.07,offset:.5},{scale:1.04}],{duration:260,fill:'forwards',easing:'ease-out'});row._drag=1;put()};
+  const put=()=>{const x=d.x-d.x0,y=d.y-d.y0,b=sh?sh.getBoundingClientRect():null,a=A.getBoundingClientRect(),h=Math.abs(x)>a.width*.36||d.x<a.left+22||d.x>a.right-22||(b&&(o.top?d.y>b.bottom:d.y<b.top));g.style.transform=`translate3d(${x}px,${y}px,0) rotate(${clamp(x*.035,-9,9)}deg)`;if(h!==hot){hot=h;buzz(h?12:5);g.classList.toggle('hot',h);sh&&sh.classList.toggle('let',h)}};
+  const down=(x,y)=>{clearTimeout(t);d={x0:x,y0:y,x,y};t=setTimeout(lift,380)};
+  const move=(x,y,e)=>{if(!d)return;d.x=x;d.y=y;if(!g){if(Math.hypot(x-d.x0,y-d.y0)>9){clearTimeout(t);d=null}return}if(e.cancelable)e.preventDefault();e.stopPropagation();put()};
+  const home=()=>{const G=g;g=null;const f=()=>{G.remove();row.style.opacity=''};if(calm())return f();G.animate([{transform:G.style.transform},{transform:'none'}],{duration:340,easing:POP.e}).onfinish=f;G.style.transform='none'};
+  const gone=()=>{const G=g;g=null;const a=A.getBoundingClientRect(),r=rect(G),h=row.offsetHeight;snd.drop();if(calm()){G.remove();return o.out()}G.animate([{transform:G.style.transform,opacity:1},{transform:`translate(${a.width/2-r.cx+(d0.x-d0.x0)}px,${a.height*.42-r.cy+(d0.y-d0.y0)}px) scale(.35)`,opacity:0}],{duration:380,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'}).onfinish=()=>G.remove();row.style.minHeight=0;row.style.overflow='hidden';row.animate([{height:h+'px',paddingTop:'12px',paddingBottom:'12px'},{height:0,paddingTop:0,paddingBottom:0}],{duration:260,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>o.out()};
+  let d0=null;const up=ok=>{clearTimeout(t);if(!d)return;d0=d;d=null;if(!g)return;setTimeout(()=>row._drag=0,80);const h=hot&&ok;hot=false;sh&&sh.classList.remove('let');if(!h)return home();const q=o.ask&&o.ask();if(q){home();return confirm(q[0],q[1],o.out)}gone()};
+  row.classList.add('plk');row.addEventListener('touchstart',e=>{if(e.touches.length>1){up(false);return}down(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});row.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});row.addEventListener('touchend',e=>{if(g&&e.cancelable)e.preventDefault();up(true)});row.addEventListener('touchcancel',()=>up(false));
+  row.addEventListener('mousedown',e=>{if(e.button)return;down(e.clientX,e.clientY);const m=x=>move(x.clientX,x.clientY,x),u=()=>{up(true);removeEventListener('mousemove',m);removeEventListener('mouseup',u)};addEventListener('mousemove',m);addEventListener('mouseup',u)});
+  row.addEventListener('contextmenu',e=>e.preventDefault());row.addEventListener('dragstart',e=>e.preventDefault());row.addEventListener('click',e=>{if(row._drag){e.preventDefault();e.stopImmediatePropagation()}},true)}
 const closeAll=()=>[...sheets].reverse().forEach(s=>s.close());
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 let onBack=()=>false;
@@ -126,6 +138,14 @@ function toggle(on,cb,label){const b=document.createElement('button');b.classNam
 
 /* ---------- Ossature : la même dans toutes les applis ----------
    en haut à droite, les paramètres · en haut, ce qu'on écarte · au centre, une seule chose · en bas, ce qu'on garde */
+/* tirer un bouton : l'écran sort et suit le doigt */
+function tug(b,open,down){let d=null;const st=(x,y)=>{d={x,y,ly:y,t:performance.now(),v:0}};
+  const mv=(x,y,e)=>{if(!d)return;const q=(y-d.y)*(down?1:-1);if(!d.s){if(Math.abs(x-d.x)>14&&Math.abs(x-d.x)>Math.abs(q)){d=null;return}if(q<9)return;d.s=open();if(!d.s){d=null;return}d.H=d.s.el.offsetHeight-60;d.y=y}
+    if(e.cancelable)e.preventDefault();const n=performance.now(),w=(y-d.y)*(down?1:-1);d.v=d.v*.6+.4*((y-d.ly)*(down?1:-1))/Math.max(1,n-d.t)*1000;d.ly=y;d.t=n;const p=d.H-w*1.15-26;d.s.sp.set(p>0?p:p*.12)};
+  const end=()=>{const a=d;d=null;if(!a||!a.s||a.s.dead)return;b._tug=1;setTimeout(()=>b._tug=0,60);if(performance.now()-a.t>90)a.v=0;a.v<-350||(a.s.sp.x>a.H*.72&&a.v<350)?a.s.close():a.s.sp.to(0,{v:-Math.max(300,a.v),k:260,z:.72})};
+  b.addEventListener('touchstart',e=>st(e.touches[0].clientX,e.touches[0].clientY),{passive:true});b.addEventListener('touchmove',e=>mv(e.touches[0].clientX,e.touches[0].clientY,e),{passive:false});b.addEventListener('touchend',end);b.addEventListener('touchcancel',end);
+  b.addEventListener('mousedown',e=>{st(e.clientX,e.clientY);const m=x=>mv(x.clientX,x.clientY,x),u=()=>{end();removeEventListener('mousemove',m);removeEventListener('mouseup',u)};addEventListener('mousemove',m);addEventListener('mouseup',u)});
+  b.addEventListener('click',e=>{if(b._tug){e.preventDefault();e.stopImmediatePropagation()}},true)}
 function shell(o){const st=stage(),P=o.panes||{},bin=o.bin&&P[o.bin],dk=o.dock;
   st.innerHTML=`<div class="veil" ${o.veil===false?'style="opacity:0"':''}></div><header class="top">${(o.lead||[]).map(t=>`<button class="rnd press lead" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}${o.word?`<button class="word press" id="logo" aria-label="${o.word}">${o.word}</button>`:''}${bin?`<button class="bin press" data-t="${o.bin}" aria-label="${bin.title}">${icon('x')}<span>${bin.title}</span></button>`:''}<div class="tools">${o.tools.map(t=>`<button class="rnd press" data-tool="${t.id}" aria-label="${t.label}">${icon(t.icon)}</button>`).join('')}</div></header><main class="view ${o.scroll?'scroll':''}" data-v="${o.main}"></main><footer class="dockbar">${dk?`<button class="dock press big" data-t="${dk.id}">${icon(dk.icon)}<b>${dk.label}</b><span class="th3"></span></button>`:''}${o.extra?`<button class="dk2 press" aria-label="${o.extra.label}">${icon(o.extra.icon)}</button>`:''}</footer>`;
   const v=$('.view',st),op={};const T={get id(){const s=[...sheets].reverse().find(s=>!s.dead&&s.pane);return s?s.pane:o.main},view:v,btn:id=>$(`[data-t="${id}"]`,st)||$(`[data-tool="${id}"]`,st),
@@ -133,7 +153,7 @@ function shell(o){const st=stage(),P=o.panes||{},bin=o.bin&&P[o.bin],dk=o.dock;
     badge(id,n,th){const b=T.btn(id);if(!b)return;let e=$('.n',b);const was=e?+e.textContent:0;if(!n&&e)e.remove();if(n){if(!e){e=document.createElement('em');e.className='n';b.append(e)}e.textContent=n;if(n!==was)gulp(e,.5)}b.classList.toggle('zero',!n);const t=$('.th3',b);if(t&&th!=null&&t._h!==th){t._h=th;t.innerHTML=th;if(n>was)from(t.firstElementChild,{transform:'scale(.2)'},{ease:POP})}},
     pull(id,p){const b=T.btn(id);if(b){b.classList.toggle('hot',p>.75);b.style.transform=p?`scale(${1+clamp(p,0,1)*(id===o.bin?.35:.07)})`:''}},
     go(id){if(id===o.main||id===0){closeAll();return}if(T.id===id)return;const q=P[id];if(!q)return;const s=sheet(`<h2 data-in>${q.title}</h2><div class="pane" data-v="${id}"></div>`,{top:q.top,cls:'tall',init:el=>q.render($('.pane',el))});s.pane=id;snd.pop();return s}};
-  $$('[data-t]',st).forEach(b=>b.onclick=()=>T.go(b.dataset.t));$$('[data-tool]',st).forEach(b=>{const t=[...(o.lead||[]),...o.tools].find(x=>x.id===b.dataset.tool);b.onclick=()=>t.fn?t.fn():T.go(t.id)});if(o.extra)$('.dk2',st).onclick=o.extra.fn;
+  $$('[data-t]',st).forEach(b=>{b.onclick=()=>T.go(b.dataset.t);tug(b,()=>T.go(b.dataset.t),b.dataset.t===o.bin)});$$('[data-tool]',st).forEach(b=>{const t=[...(o.lead||[]),...o.tools].find(x=>x.id===b.dataset.tool);b.onclick=()=>t.fn?t.fn():T.go(t.id)});if(o.extra)$('.dk2',st).onclick=o.extra.fn;
   o.render(v);enter(v,200);from($('.dockbar',st),{transform:'translateY(130px)'},{delay:200,ease:POP});from($('.top',st),{transform:'translateY(-90px)'},{delay:120});return T}
 
 /* ---------- Notification ---------- */
@@ -178,5 +198,5 @@ function settings(box){const el=document.createElement('div');el.innerHTML=`<div
 function confirm(title,yes,cb){sheet(`<h2 data-in style="font-size:25px;padding-right:20px">${esc(title)}</h2><div class="duo" data-in><button class="btn press" id="no">Annuler</button><button class="btn pri press" id="ok">${esc(yes)}</button></div>`,{init(el,S){$('#no',el).onclick=()=>S.close();$('#ok',el).onclick=()=>{S.close();setTimeout(cb,calm()?0:260)}}})}
 
 applyTheme();if(prefs.calm)document.body.classList.add('calm');
-window.K={$,$$,esc,store,prefs,calm,clamp,wait,Spring,Body,POP,SOFT,WOB,from,enter,gulp,shake,roll,snd,buzz,setTheme,rect,sheet,sheets,closeAll,back,liquid,seg,slider,toggle,shell,toast,burst,ring,fly,moment,splash,icon,settings,confirm,app,stage};
+window.K={$,$$,esc,store,prefs,calm,clamp,wait,Spring,Body,POP,SOFT,WOB,from,enter,gulp,shake,roll,snd,buzz,setTheme,rect,sheet,sheets,closeAll,back,liquid,seg,slider,toggle,shell,toast,burst,ring,fly,moment,splash,icon,settings,confirm,pluck,app,stage};
 })();

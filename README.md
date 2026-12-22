@@ -12,6 +12,7 @@ Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
 - Bas : ça m'intéresse
 - Haut : écarter
 - Toucher : ouvrir la porte
+- Appui long sur une ligne, puis hors du panneau : retour dans la rue
 
 ## Organisation
 - En haut à gauche : profil, avec les paramètres dans son coin droit
