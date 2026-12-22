@@ -1,39 +1,20 @@
 # P. — le logement se transmet
 
-Application PWA prête pour GitHub Pages.
+Une rue de portes. Chaque match devient une clé sur le trousseau.
 
-## Contenu
-- `index.html` — application
-- `manifest.webmanifest` — installation PWA
-- `service-worker.js` — fonctionnement hors ligne/cache
-- `.nojekyll` — compatibilité GitHub Pages
-- `icons/` — logo et icônes Android/iPhone
+## Gestes
+- Gauche ou droite : marcher dans la rue
+- Bas : prendre la clé
+- Haut : refermer la porte
+- Toucher : ouvrir la porte
+- Trois touches sur P. : réglages et choix du rôle
 
-## Mise en ligne sur GitHub
-1. Crée un dépôt GitHub vide.
-2. Dépose **tout le contenu de ce dossier à la racine** du dépôt.
-3. Dans GitHub : **Settings > Pages**.
-4. Choisis **Deploy from a branch**.
-5. Branche : **main** ; dossier : **/(root)**.
-6. Enregistre. GitHub Pages fournit ensuite une URL HTTPS.
+## Fichiers
+- `index.html` : la page
+- `core.css`, `core.js` : le moteur commun à alca et P. (ressorts, panneaux, thèmes, sons)
+- `app.css`, `app.js` : les écrans de l'application
+- `art.js` : les illustrations
+- `fonts/` : Montserrat Alternates
 
-## Installation sur Android
-Ouvre l’URL GitHub Pages dans Chrome > menu `⋮` > **Installer l’application** ou **Ajouter à l’écran d’accueil**.
-
-## Installation sur iPhone
-Ouvre l’URL GitHub Pages dans Safari > bouton **Partager** > **Sur l’écran d’accueil**.
-
-## Prototype
-L’application n’a **aucun menu de navigation**. L’interface repose sur une pile centrale, le swipe, deux boutons d’action en haut, un dock contextuel en bas et des surcouches.
-
-Triple-tap sur le logo `P.` pour tester les 3 rôles :
-- Je cherche
-- Je transmets mon logement
-- Propriétaire
-
-
-## Gestes V2
-- Gauche / droite : parcourir les logements, sans les classer.
-- Haut : envoyer dans « Pas intéressé ».
-- Bas : enregistrer le match.
-- Tap : ouvrir la fiche. Une fiche déjà ouverte reste repérée en bleu dans la pile.
+## Tester
+Réglages > Simulations rejoue chaque animation. Les données sont des exemples, gardées sur l'appareil.
