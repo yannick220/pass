@@ -44,7 +44,7 @@ const slots=new Set(),A={};export const actors=A;
 export const ptr={x:0,y:0,vx:0,vy:0,down:false};let gx=0,gy=0;
 export const make=(n,f)=>A[n]=f;
 const made={};const actor=k=>made[k]||(made[k]=A[k.split(':')[0]](...k.split(':').slice(1)));
-let lite=false,tour3=0,acc=0,raf=0,last=0,T=0,slow=0,dpr=1,io;
+let lite=false,tour3=0,pause=0,essai=8000,acc=0,raf=0,last=0,T=0,slow=0,dpr=1,io;
 class Slot{
   constructor(svg){this.svg=svg;this.k=svg.dataset.g3;this.still='still'in svg.dataset;this.el=document.createElement('canvas');this.el.className='g3 '+(svg.dataset.fit||'');this.el.setAttribute('aria-hidden','true');this.c=this.el.getContext('2d');this.host=svg.parentElement;svg.after(this.el);
     this.open=new Sp(0,70,.62);this.rx=new Sp(0,55,.32);this.ry=new Sp(0,55,.32);this.j=new Sp(0,190,.16);this.t0=T;this.vis=true;this.mem={};if(!this.still)io.observe(this.el)}
@@ -56,10 +56,10 @@ class Slot{
     R.render(a.scene,cam);this.c.clearRect(0,0,W,H);this.c.drawImage(R.domElement,0,Y-H,W,H,0,0,W,H);if(!this.done){this.done=true;this.svg.style.opacity=0;this.svg.classList.add('g3off');this.host.classList.add('g3on')}this.stale=false}
 }
 const sz=new THREE.Vector2();
-function frame(now){const raw=Math.min(300,now-last);tour3++;const saute=lite&&tour3%4;acc+=clamp((now-last)/1000,.001,.1);const dt=saute?0:acc;if(!saute)acc=0;last=now;if(saute){raf=requestAnimationFrame(frame);return}T+=dt;ptr.vx*=.9;ptr.vy*=.9;let n=0;
-  for(const s of slots){if(!s.el.isConnected){slots.delete(s);io.unobserve(s.el);continue}if(s.want()){try{s.draw(dt)}catch(e){console.error(e);slots.delete(s);s.el.remove();s.svg.style.opacity='';s.host.classList.remove('g3on')}n++}}
+function frame(now){const raw=Math.min(300,now-last);tour3++;const saute=lite&&tour3%2;acc+=clamp((now-last)/1000,.001,.1);const dt=saute?0:acc;if(!saute)acc=0;last=now;if(saute){raf=requestAnimationFrame(frame);return}T+=dt;ptr.vx*=.9;ptr.vy*=.9;let n=0,neuf=0;
+  for(const s of slots){if(!s.el.isConnected){slots.delete(s);io.unobserve(s.el);continue}if(s.want()){/* une seule scène nouvelle par image, sans la compter comme une lenteur */if(!s.done){if(neuf&&s.still)continue;neuf=1;pause=4}try{s.draw(dt)}catch(e){console.error(e);slots.delete(s);s.el.remove();s.svg.style.opacity='';s.host.classList.remove('g3on')}n++}}
   /* appareil lent : on baisse la finesse, puis la cadence de la 3D, jamais celle des gestes */
-  if(n&&!lite){slow=slow*.94+raw*.06;if(slow>27&&dpr>1){dpr=Math.max(1,dpr-.25);slow=16}else if(slow>60&&dpr<=1){lite=true;R.shadowMap.enabled=false}}
+  if(pause)pause--;else if(n&&!lite){slow=slow*.94+raw*.06;if(slow>27&&dpr>1){dpr=Math.max(1,dpr-.25);slow=16}else if(slow>60&&dpr<=1){lite=true;slow=30;R.shadowMap.enabled=false;/* on retente plus tard : un ralentissement passager ne doit pas brider l'animation */setTimeout(()=>{lite=false;slow=30;pause=10},essai);essai=Math.min(120000,essai*2)}}
   raf=requestAnimationFrame(frame)}
 const mount=r=>{(r.matches&&r.matches('svg[data-g3]')?[r]:[]).concat(r.querySelectorAll?[...r.querySelectorAll('svg[data-g3]')]:[]).forEach(s=>{if(s._g3||s.closest('.kk')||s.closest('.fly'))return;if(s.classList.contains('g3off')){return}s._g3=1;slots.add(new Slot(s))})};
 export async function go(){
@@ -74,6 +74,7 @@ export async function go(){
   /* inclinaison du téléphone, là où elle est disponible sans demande */
   if(window.DeviceOrientationEvent&&!DeviceOrientationEvent.requestPermission)addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gx=clamp(e.gamma/35,-1,1);gy=clamp(((e.beta||45)-45)/45,-1,1)});
   R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();for(const s of slots)s.done&&(s.stale=true)});
+  R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>{env=pm.fromScene(new RoomEnvironment(),.04).texture;for(const k in made)made[k].scene.environment=env;for(const s of slots){s.stale=true;if(s.still)s.done=false}},60));
   new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&mount(n)))).observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>slots.forEach(s=>{s.stale=true;if(s.still)s.done=false})).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  mount(document.body);last=performance.now();raf=requestAnimationFrame(frame);window.G3={slots,R,get dpr(){return dpr}};return true}
+  mount(document.body);last=performance.now();raf=requestAnimationFrame(frame);window.G3={slots,R,get dpr(){return dpr},get lite(){return lite}};return true}
