@@ -77,4 +77,4 @@ export async function go(){
   R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>{env=pm.fromScene(new RoomEnvironment(),.04).texture;for(const k in made)made[k].scene.environment=env;for(const s of slots){s.stale=true;if(s.still)s.done=false}},60));
   new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&mount(n)))).observe(document.body,{childList:true,subtree:true});
   new MutationObserver(()=>slots.forEach(s=>{s.stale=true;if(s.still)s.done=false})).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  mount(document.body);last=performance.now();raf=requestAnimationFrame(frame);window.G3={slots,R,get dpr(){return dpr},get lite(){return lite}};return true}
+  mount(document.body);last=performance.now();raf=requestAnimationFrame(frame);window.G3={slots,R,A,THREE,stop(){cancelAnimationFrame(raf)},get dpr(){return dpr},get lite(){return lite}};return true}

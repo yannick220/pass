@@ -29,15 +29,17 @@ Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appar
 - `donnees.js` : les logements d'exemple
 - `compte.css`, `compte.js` : comptes, connexion, photo
 - `amis.js` : amis et messages
+- `eleves.js` : élèves du lycée, liste par année et validation
+- `admin.css`, `admin.js` : espace administrateur
 - `app.css`, `app.js` : les écrans
 - `art.js` : les illustrations
-- `qr.js`, `pass3d.js` : QR codes et 3D, compilés depuis `src3d/`
+- `images.js`, `img/` : visuels 3D calculés à l’avance, lus comme de simples images (sources dans `src3d/`)
 - `fonts/` : Montserrat Alternates
 
 ## Recompiler
 ```
 cd src3d && npm i three qrcode-generator jsqr esbuild
-npx esbuild pass.js --bundle --minify --format=iife --outfile=../pass3d.js
+- `images.js`, `img/` : visuels 3D calculés à l’avance, lus comme de simples images (sources dans `src3d/`)
 npx esbuild qr.js --bundle --minify --format=iife --outfile=../qr.js
 ```
 Sans WebGL, les dessins à plat s'affichent à la place.

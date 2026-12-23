@@ -132,12 +132,13 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balan
 [data-calm] *,[data-calm] *:before,[data-calm] *:after{animation-duration:.01s!important;animation-iteration-count:1!important}
 .calm *,.calm *:before,.calm *:after{animation-duration:.01s!important;animation-iteration-count:1!important}
 @media(max-width:350px){.btn{font-size:14px;gap:7px}.foot{gap:7px}.foot .rnd{width:54px!important}}
-canvas.g3{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}canvas.g3.in{inset:-16%;width:132%;height:132%}
+
 .dock:has(+.dk2) .th3{display:none}@media(max-width:385px){.th3>:nth-child(n+3){display:none}}
 
 /* ligne décollée */
 .plk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lifted{position:absolute;z-index:400;pointer-events:none;background:var(--card);box-shadow:0 0 0 5px var(--accent);transition:box-shadow .2s;will-change:transform}.lifted.hot{box-shadow:0 0 0 9px var(--accent)}.sheet{transition:opacity .2s}.sheet.let{opacity:.35}
 .btn.bye{background:none;color:var(--accent-ink);margin-top:14px}
 .dock,.bin{touch-action:none}
-/* la 3D arrive : le dessin plat, qui ne sert que sans elle, reste caché */
-.g3w svg[data-g3]:not(.flat):not(.kk *):not(.fly *){opacity:0}
+
+/* visuels en images */
+.v3,.room{position:absolute;inset:0;display:block;container-type:size;pointer-events:none}.v3 img,.room img,.key3 img{position:absolute;display:block;-webkit-user-drag:none;user-select:none}
