@@ -18,11 +18,11 @@ const pool=()=>street().filter(h=>!st.saved[h.id]&&!st.out.includes(h.id)).sort(
 const keys=()=>Object.keys(st.saved).map(home).filter(Boolean).sort((a,b)=>score(b)-score(a));
 const arc=s=>{const C=2*Math.PI*44;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#E3EAFB"/><circle cx="50" cy="50" r="44" stroke="var(--c)" stroke-dasharray="${C*s/100} ${C}"/></svg>`};
 /* le nom et la porte du logo */
-const WORD=['<span class="ii">ı</span>','t','o','k'];
-/* la porte du logo : 16 images, de fermée à ouverte */
-const DR=i=>`${(i%4)*100/3}% ${Math.floor(i/4)*100/3}%`,PORTE=(i=0,c='')=>`<span class="dr ${c}" style="background-position:${DR(i)}" aria-hidden="true"></span>`;
-const ouvre=(e,a,b,d,delay=0)=>{const n=b-a+1;if(calm())return e.style.backgroundPosition=DR(b);return e.animate([...Array.from({length:n},(_,i)=>({backgroundPosition:DR(a+i),easing:'steps(1,end)',offset:i/n})),{backgroundPosition:DR(b),offset:1}],{duration:d,delay,fill:'forwards'})};
-const LOGO=()=>`${PORTE(8,'lgd')}<b class="wm" aria-label="itok">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
+/* le logo : un i qui est une porte. Il sert d'icône et de première lettre */
+const SYM='<svg class="sy" viewBox="176 68 160 376" aria-hidden="true"><circle class="pt" cx="256" cy="118" r="50" fill="#FFB82E"/><path fill="#fff" fill-rule="evenodd" d="M176 420V278a80 80 0 0 1 160 0v142a24 24 0 0 1-24 24H200a24 24 0 0 1-24-24zM290 336a14 14 0 1 0 28 0a14 14 0 1 0-28 0z"/></svg>',WORD=['<span class="ii">'+SYM+'</span>','t','o','k'];
+const LOGO=()=>`<b class="wm" aria-label="itok">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
+/* toc, toc : le point frappe à la porte, qui s'écrase un peu */
+const toque=(e,delay=0)=>{const v=$('.sy',e);if(!v||calm())return;$('.pt',v).animate([0,-26,0,-3,-22,0].map((y,i)=>({transform:`translateY(${y}px)`,easing:i%2?'ease-in':'ease-out'})),{duration:520,delay});v.animate([1,1,.94,1.02,1,.95,1].map(y=>({transform:`scale(${2-y},${y})`})),{duration:560,delay})};
 
 /* ---------- La rue ---------- */
 let TB=null,road=null;
@@ -176,6 +176,7 @@ function start(){K.closeAll();consOpen();if(road)road.ro.disconnect();road=null;
   const news=()=>{if(!TB||!ses)return;const nt=st.notes||[];st.notes=[];nt.forEach(t=>notif(st,{t,i:1}));vuInit(st.news);save();avatar();nt.forEach((x,i)=>setTimeout(()=>ses&&toast(x,'notif'),500+i*2700));if(st.role!=='seeker'||!st.news)return;const h=home(st.news);st.news=null;save();if(h)setTimeout(()=>ses&&won(h),calm()?0:500)};
   const inv=()=>{news();const m=/[?&]ami=([A-Za-z0-9]{6})/.exec(location.search);if(m){history.replaceState(history.state,'',location.pathname);friends();setTimeout(()=>askCode(m[1].toUpperCase()),calm()?0:500)}};
   setTimeout(()=>{if(!TB||!ses)return;inv()},calm()?0:1150)}
-const lancement=async()=>{const im=new Image;im.src='icons/porte.webp';await Promise.race([im.decode().catch(()=>{}),K.wait(900)]);return K.splash(WORD,{pre:PORTE(),time:1650,init(s){const d=$('.dr',s);d.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:420,easing:SOFT.e});/* toc, toc */d.animate([0,-3,2,0,0,-3,2,0].map(x=>({rotate:x+'deg',translate:x+'px'})),{duration:430,delay:430});ouvre(d,0,15,620,900)}})};
+const lancement=async()=>{await Promise.race([document.fonts.load('900 76px MA'),K.wait(700)]).catch(()=>{});return K.splash(WORD,{delay:560,time:1650,init(s){const e=$('i',s),v=$('.sy',s);e.getAnimations().forEach(a=>a.cancel());/* part du centre, à la taille de l'icône affichée par le téléphone, et devient la première lettre */const a=s.getBoundingClientRect(),b=v.getBoundingClientRect(),z=150/b.height,x=a.left+a.width/2-(b.left+b.width/2),y=a.top+a.height/2-(b.top+b.height/2);
+  e.style.zIndex=2;v.style.transformOrigin='50% 50%';v.animate([{transform:`translate(${x}px,${y}px) scale(${z})`},{transform:`translate(${x}px,${y+5}px) scale(${z*1.05},${z*.93})`,offset:.2},{transform:`translate(${-x*.05}px,${y*.1-6}px) scale(.94,1.08)`,offset:.72},{transform:'translate(0,2px) scale(1.04,.96)',offset:.87},{transform:'none'}],{duration:640,delay:220,easing:'ease-in-out',fill:'backwards'});toque(s,1040)}})};
 lancement().then(()=>{if(ses&&base.users[ses.uid]&&readU(ses.uid,ses.role)){load();start()}else{ses=null;login()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));
