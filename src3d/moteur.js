@@ -56,7 +56,7 @@ class Slot{
     R.render(a.scene,cam);this.c.clearRect(0,0,W,H);this.c.drawImage(R.domElement,0,Y-H,W,H,0,0,W,H);if(!this.done){this.done=true;this.svg.style.opacity=0;this.svg.classList.add('g3off');this.host.classList.add('g3on')}this.stale=false}
 }
 const sz=new THREE.Vector2();
-function frame(now){const raw=Math.min(300,now-last);tour3++;const saute=lite&&tour3%2;acc+=clamp((now-last)/1000,.001,.1);const dt=saute?0:acc;if(!saute)acc=0;last=now;if(saute){raf=requestAnimationFrame(frame);return}T+=dt;ptr.vx*=.9;ptr.vy*=.9;let n=0,neuf=0;
+function frame(now){/* la 3D attend que les panneaux aient fini de glisser */if(window.K&&K.still>now){last=now;pause=3;raf=requestAnimationFrame(frame);return}const raw=Math.min(300,now-last);tour3++;const saute=lite&&tour3%2;acc+=clamp((now-last)/1000,.001,.1);const dt=saute?0:acc;if(!saute)acc=0;last=now;if(saute){raf=requestAnimationFrame(frame);return}T+=dt;ptr.vx*=.9;ptr.vy*=.9;let n=0,neuf=0;
   for(const s of slots){if(!s.el.isConnected){slots.delete(s);io.unobserve(s.el);continue}if(s.want()){/* une seule scène nouvelle par image, sans la compter comme une lenteur */if(!s.done){if(neuf&&s.still)continue;neuf=1;pause=4}try{s.draw(dt)}catch(e){console.error(e);slots.delete(s);s.el.remove();s.svg.style.opacity='';s.host.classList.remove('g3on')}n++}}
   /* appareil lent : on baisse la finesse, puis la cadence de la 3D, jamais celle des gestes */
   if(pause)pause--;else if(n&&!lite){slow=slow*.94+raw*.06;if(slow>27&&dpr>1){dpr=Math.max(1,dpr-.25);slow=16}else if(slow>60&&dpr<=1){lite=true;slow=30;R.shadowMap.enabled=false;/* on retente plus tard : un ralentissement passager ne doit pas brider l'animation */setTimeout(()=>{lite=false;slow=30;pause=10},essai);essai=Math.min(120000,essai*2)}}

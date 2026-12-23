@@ -15,7 +15,7 @@ button{border:0;background:none;color:inherit;padding:0;font-size:inherit;cursor
 input,textarea{color:inherit;border:0;outline:0;font-size:16px}
 svg{display:block}
 h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
-.app{position:relative;width:100%;max-width:440px;height:100dvh;margin:0 auto;overflow:hidden;background:var(--under);user-select:none;-webkit-user-select:none}
+.app{position:relative;width:100%;max-width:440px;height:100dvh;margin:0 auto;overflow:hidden;overflow:clip;background:var(--under);user-select:none;-webkit-user-select:none}
 .stage{position:absolute;inset:0;background:var(--bg);overflow:hidden;transform-origin:50% 0}
 @media(min-width:600px){body{display:grid;place-items:center}.app{height:min(100dvh,900px);border-radius:52px}}
 .sheet:focus,.moment:focus{outline:none!important}
@@ -54,14 +54,14 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balan
 .hx{position:absolute;z-index:6;right:14px;top:14px;width:50px;height:50px;border-radius:50%;background:#fff;color:#1D1114;display:grid;place-items:center}
 
 /* Panneaux */
-.shade{position:absolute;inset:0;background:var(--shade);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;width:100%;display:block}
-.sheet{position:absolute;left:0;right:0;bottom:-60px;padding-bottom:60px;background:var(--sheet);border-radius:54px 54px 0 0;overflow:hidden;display:flex;flex-direction:column;transform-origin:50% 0;will-change:transform}
+.shade{position:absolute;inset:0;background:var(--shade);will-change:opacity;opacity:0;width:100%;display:block}
+.sheet{position:absolute;left:0;right:0;bottom:-60px;padding-bottom:60px;background:var(--sheet);border-radius:54px 54px 0 0;overflow:hidden;overflow:clip;display:flex;flex-direction:column;transform-origin:50% 0;will-change:transform}
 .sheet.from-top{bottom:auto;top:-60px;padding:60px 0 0;border-radius:0 0 54px 54px;transform-origin:50% 100%}.from-top .grab{top:auto;bottom:0}.from-top .grab:after{top:auto;bottom:12px}.from-top .sheet-in{padding:calc(var(--st) + 28px) 24px 48px}
 .grab{position:absolute;z-index:5;top:0;left:0;right:0;height:34px;touch-action:none;cursor:grab}
 .grab:after{content:"";position:absolute;top:12px;left:50%;width:46px;height:6px;margin-left:-23px;border-radius:3px;background:var(--ink);opacity:.2}
 .sheet-in{overflow-y:auto;overscroll-behavior:contain;padding:44px 24px calc(var(--sb) + 28px);scrollbar-width:none}
 .sheet h2{font-size:29px;margin-bottom:20px}
-.foot{position:sticky;bottom:calc((var(--sb) + 28px)*-1);margin:20px -24px calc((var(--sb) + 28px)*-1);padding:14px 24px calc(var(--sb) + 24px);background:linear-gradient(transparent,var(--sheet) 22px);display:flex;gap:10px;z-index:3}
+.foot{position:sticky;bottom:calc((var(--sb) + 28px)*-1);margin:20px -24px calc((var(--sb) + 28px)*-1);padding:14px 24px calc(var(--sb) + 24px);background:linear-gradient(transparent,var(--sheet) 22px);box-shadow:0 6px 0 var(--sheet);display:flex;gap:10px;z-index:3}
 
 .btn{height:62px;border-radius:31px;padding:0 26px;font-size:16px;font-weight:800;letter-spacing:-.01em;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
 .btn.pri{background:var(--accent);color:#fff}.btn.wide{width:100%}.btn.grow{flex:1;min-width:0}
