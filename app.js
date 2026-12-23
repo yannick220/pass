@@ -19,7 +19,10 @@ const keys=()=>Object.keys(st.saved).map(home).filter(Boolean).sort((a,b)=>score
 const arc=s=>{const C=2*Math.PI*44;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#E3EAFB"/><circle cx="50" cy="50" r="44" stroke="var(--c)" stroke-dasharray="${C*s/100} ${C}"/></svg>`};
 /* le nom et la porte du logo */
 const WORD=['t','o','k','<span class="ii">ı</span>'];
-const LOGO=()=>`<svg class="lgd" viewBox="112 92 288 330" aria-hidden="true"><path d="M114 238a142 142 0 0 1 284 0v122a56 56 0 0 1-56 56H170a56 56 0 0 1-56-56z" fill="#1E4BC4"/><g class="lf"><path d="M114 238a142 142 0 0 1 284 0v122a56 56 0 0 1-56 56H170a56 56 0 0 1-56-56z" fill="#fff"/><circle cx="256" cy="208" r="44" fill="#FFB82E"/><rect x="221" y="268" width="70" height="104" rx="35" fill="#2F67F6"/></g></svg><b class="wm" aria-label="toki">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
+/* la porte du logo : 16 images, de fermée à ouverte */
+const DR=i=>`${(i%4)*100/3}% ${Math.floor(i/4)*100/3}%`,PORTE=(i=0,c='')=>`<span class="dr ${c}" style="background-position:${DR(i)}" aria-hidden="true"></span>`;
+const ouvre=(e,a,b,d,delay=0)=>{const n=b-a+1;if(calm())return e.style.backgroundPosition=DR(b);return e.animate([...Array.from({length:n},(_,i)=>({backgroundPosition:DR(a+i),easing:'steps(1,end)',offset:i/n})),{backgroundPosition:DR(b),offset:1}],{duration:d,delay,fill:'forwards'})};
+const LOGO=()=>`${PORTE(8,'lgd')}<b class="wm" aria-label="toki">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
 
 /* ---------- La rue ---------- */
 let TB=null,road=null;
@@ -176,5 +179,6 @@ function start(){K.closeAll();if(road)road.ro.disconnect();road=null;TB=null;con
   const news=()=>{if(!TB||!ses||st.role!=='seeker'||!st.news)return;const h=home(st.news);st.news=null;save();if(h)setTimeout(()=>ses&&won(h),calm()?0:500)};
   const inv=()=>{news();const m=/[?&]ami=([A-Za-z0-9]{6})/.exec(location.search);if(m){history.replaceState(history.state,'',location.pathname);friends();setTimeout(()=>askCode(m[1].toUpperCase()),calm()?0:500)}};
   setTimeout(()=>{if(!TB||!ses)return;inv()},calm()?0:1150)}
-K.splash(WORD).then(()=>{if(ses&&base.users[ses.uid]&&readU(ses.uid,ses.role)){load();start()}else{ses=null;login()}});
+const lancement=async()=>{const im=new Image;im.src='icons/porte.webp';await Promise.race([im.decode().catch(()=>{}),K.wait(900)]);return K.splash(WORD,{pre:PORTE(),time:1650,init(s){const d=$('.dr',s);d.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:420,easing:SOFT.e});/* toc, toc */d.animate([0,-3,2,0,0,-3,2,0].map(x=>({rotate:x+'deg',translate:x+'px'})),{duration:430,delay:430});ouvre(d,0,15,620,900)}})};
+lancement().then(()=>{if(ses&&base.users[ses.uid]&&readU(ses.uid,ses.role)){load();start()}else{ses=null;login()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));

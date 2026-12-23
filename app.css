@@ -58,8 +58,8 @@
 .view .b-down{bottom:calc(var(--sb) + 102px)}.word{font-size:46px}.sheet .crit,.sheet .hero+.crit{background:var(--panel)}.sheet .crit .chip:not(.on),.sheet .crit .seg,.sheet .crit .field input,.sheet .crit .field textarea,.sheet .crit .sld .tr{background:var(--sheet)!important}.sheet .kk .hole{fill:var(--sheet)}
 @media(max-height:620px){.plate{bottom:calc(var(--sb) + 154px)}.view .b-down{height:52px;bottom:calc(var(--sb) + 96px)}}
 /* 3D : les éléments à plat restent en place pour les gestes, mais la 3D les remplace à l'écran */
-.street>canvas.g3{z-index:1}.row0{position:absolute;inset:0;z-index:2}.g3on.street .arch,.g3on.street .leafd,.g3on.street .mat,.g3on.street .ast{opacity:0}
-.bunch.g3on .rg,.bunch.g3on .kk svg,.bunch.g3on .kk:before{opacity:0}.bunch>canvas.g3{z-index:0}.kk{z-index:1}
+.street>canvas.g3{z-index:1}.row0{position:absolute;inset:0;z-index:2}.g3on.street .arch,.g3on.street .leafd,.g3on.street .mat,.g3on.street .ast,.g3w .street:not(.g3flat) .arch,.g3w .street:not(.g3flat) .leafd,.g3w .street:not(.g3flat) .mat,.g3w .street:not(.g3flat) .ast{opacity:0}
+.bunch.g3on .rg,.bunch.g3on .kk svg,.bunch.g3on .kk:before,.g3w .bunch:not(.g3flat) .rg,.g3w .bunch:not(.g3flat) .kk svg,.g3w .bunch:not(.g3flat) .kk:before{opacity:0}.bunch>canvas.g3{z-index:0}.kk{z-index:1}
 .hs1,.kw,.void>div{position:relative}.g3m{position:absolute;width:0;height:0}
 
 .hsl{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 16px;padding:0 20px;scrollbar-width:none}.hsl .chip{flex:none}

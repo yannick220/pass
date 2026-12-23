@@ -139,3 +139,5 @@ canvas.g3{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;d
 .plk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.lifted{position:absolute;z-index:400;pointer-events:none;background:var(--card);box-shadow:0 0 0 5px var(--accent);transition:box-shadow .2s;will-change:transform}.lifted.hot{box-shadow:0 0 0 9px var(--accent)}.sheet{transition:opacity .2s}.sheet.let{opacity:.35}
 .btn.bye{background:none;color:var(--accent-ink);margin-top:14px}
 .dock,.bin{touch-action:none}
+/* la 3D arrive : le dessin plat, qui ne sert que sans elle, reste caché */
+.g3w svg[data-g3]:not(.flat):not(.kk *):not(.fly *){opacity:0}

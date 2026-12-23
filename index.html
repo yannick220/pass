@@ -12,11 +12,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="toki">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="icons/favicon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="icons/porte.webp" as="image">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/ma-800.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var p=JSON.parse(localStorage.getItem('pass.prefs')||'{}').theme||'auto';document.documentElement.dataset.theme=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}catch(e){}</script>
+<script>document.documentElement.classList.add('g3w');setTimeout(function(){if(!window.G3)document.documentElement.classList.remove('g3w')},8000);try{var p=JSON.parse(localStorage.getItem('pass.prefs')||'{}').theme||'auto';document.documentElement.dataset.theme=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="compte.css">

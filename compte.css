@@ -22,7 +22,7 @@
 @media(max-width:350px){.req .btn.sm{padding:0 11px;font-size:13px}.req .dot{display:none}.fr .inv{padding:0 13px}}
 /* le nom : son i est la serrure */
 .wm{display:flex;font-weight:900;letter-spacing:-.05em;line-height:1}.wm i{font-style:normal;display:block}.ii{position:relative}.ii:after{content:"";position:absolute;left:.02em;top:.02em;width:.25em;height:.25em;border-radius:50%;background:#FFB82E;animation:toc 2.6s 1s infinite}@keyframes toc{0%,40%,100%{transform:none}8%{transform:translateY(-.14em) scale(.94,1.08)}16%{transform:translateY(.02em) scale(1.12,.9)}24%{transform:translateY(-.09em)}32%{transform:translateY(.02em) scale(1.08,.94)}}
-.lg-top{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:var(--st)}.lg-top .wm{font-size:min(84px,21vw)}.lg-top .lgd{width:min(100px,25vw);height:auto;overflow:visible}.lgd .lf{transform-box:fill-box;transform-origin:0 50%}.login.open .lgd .lf{transition:transform .7s cubic-bezier(.4,-.3,.3,1);transform:perspective(500px) rotateY(-78deg)}
+.lg-top{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:var(--st)}.lg-top .wm{font-size:min(84px,21vw)}
 
 .who h1{overflow-wrap:anywhere}.sheet .stat{background:var(--panel)}.row0b{display:flex}.bub small{display:block;font-size:12px;font-weight:800;opacity:.7;margin-bottom:3px}
 .hx.l{right:auto;left:14px}.lkc{font-weight:900;font-size:30px;letter-spacing:.08em}
@@ -35,3 +35,5 @@
 .stat b{white-space:nowrap}.stat b.sm{font-size:21px;line-height:34px}
 .fr .q{flex:none}@media(max-width:380px){.fr{padding:0 16px 0 20px}.fr b{font-size:25px;letter-spacing:.03em}.fr .inv{padding:0 14px}}@media(max-width:350px){.login .seg button{font-size:13px;letter-spacing:-.03em;padding:0}}
 .sheet .hd3{display:flex;align-items:center;justify-content:space-between;gap:12px}.hd3 .rnd{width:56px;height:56px;margin:-10px 0}
+.dr{display:block;flex:none;aspect-ratio:444/528;background:url(icons/porte.webp) 0 0/400% 400% no-repeat}.lgd{width:min(92px,24vw)}
+.splash{align-content:center;gap:22px}.splash .dr{width:min(190px,46vw)}.splash b{font-size:min(76px,20vw)}
