@@ -62,7 +62,7 @@ function login(){K.closeAll();consOpen();if(road)road.ro.disconnect();road=null;
   const draw=a=>{L.classList.toggle('neu',neu);const on={or:neu&&role==='pro',nm:neu,bd:!!need||(neu&&role!=='owner')};if(need)on.nm=on.or=false;let h=0;$$('.gx',L).forEach(g=>{const o=!!on[g.dataset.g];g.classList.toggle('on',o);g.inert=!o;if(o)h+=g.firstElementChild.scrollHeight});
     const vis=clamp(L.clientHeight-L._b-h,Math.min(118,L._h),L._h);card.style.marginTop=vis-L._h+'px';$('.lg-in',L).style.transform=`scale(${(vis/L._h).toFixed(3)})`;
     lab($('#ok',L),adm?(neu?'Créer l’accès administrateur':'Entrer en administrateur'):neu?'Créer mon compte':'Se connecter');lab($('#sw',L),neu?'J’ai déjà un compte':'Créer un compte');$('#pw',L).autocomplete=neu?'new-password':'current-password';err('')};
-  $('#r',L).append(K.seg([['seeker','Je cherche'],['giver','Je pars'],['owner','Proprio']],role,v=>{role=v;need=null;draw(neu)},'Je me connecte en tant que'));fit0();L.classList.add('still');draw();requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.remove('still')));
+  $('#r',L).append(K.seg([['seeker','Je cherche'],['giver','Relais'],['owner','Proprio']],role,v=>{role=v;need=null;draw(neu)},'Je me connecte en tant que'));fit0();L.classList.add('still');draw();requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.remove('still')));
   five(top,()=>{adm=!adm;buzz([12,40,12]);adm?snd.win():snd.drop();L.classList.toggle('ad',adm);toque(L);draw()});
   $('#sw',L).onclick=()=>{neu=!neu;need=null;snd.pop();draw(true)};
   const enter2=u=>{if(adm){base.users[u].admin=true;store.set('base',base)}ses={uid:u,role};store.set('session',ses);store.set('lastRole',role);if(!readU(u,role))store.set(ukey(u,role),blank[role]());load();
