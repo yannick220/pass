@@ -29,7 +29,7 @@ const pick=(box,cb)=>$$('.chip',box).forEach(b=>b.onclick=()=>{$$('.chip',box).f
 const age=b=>{if(!b)return null;const d=new Date(b+'T00:00'),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<120?a:null};
 const isoToday=()=>{const x=new Date();return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 /* le bouton de profil devient la photo */
-function avatar(){const b=TB&&TB.btn('moi');if(!b)return;const p=user().photo,h=p?`<img src="${p}" alt="">`:icon('user');if(b._h!==h){const f=b._h!=null;b._h=h;b.innerHTML=h;if(f)gulp(b,.3)}let e=$('.pip',$('.top'));const n=reqIn().length+talks().filter(unread).length+(user().admin?attente().length+newMails():0);if(!n&&e)e.remove();if(n){if(!e){e=document.createElement('i');e.className='pip onlead';e.style.fontStyle='normal';$('.top').append(e);gulp(e,.5)}e.textContent=n}}
+function avatar(){const b=TB&&TB.btn('moi');if(!b)return;const p=user().photo,h=p?`<img src="${p}" alt="">`:icon('user');if(b._h!==h){const f=b._h!=null;b._h=h;b.innerHTML=h;if(f)gulp(b,.3)}let e=$('.pip',$('.top'));pastilles();const n=nbNotifs()+(user().admin?attente().length+newMails():0);if(!n&&e)e.remove();if(n){if(!e){e=document.createElement('i');e.className='pip onlead';e.style.fontStyle='normal';$('.top').append(e);gulp(e,.5)}e.textContent=n}}
 
 /* ---------- Photo : choisir, recadrer ---------- */
 function photoPick(){const file=cam=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.capture='user';i.onchange=()=>i.files[0]&&crop(i.files[0]);i.click()},has=user().photo;

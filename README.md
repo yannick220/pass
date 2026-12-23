@@ -29,6 +29,7 @@ Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appar
 - `donnees.js` : les logements d'exemple
 - `compte.css`, `compte.js` : comptes, connexion, photo
 - `amis.js` : amis et messages
+- `notifs.js` : messages et notifications
 - `eleves.js` : élèves du lycée, liste par année et validation
 - `admin.css`, `admin.js` : espace administrateur
 - `app.css`, `app.js` : les écrans
