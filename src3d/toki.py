@@ -4,7 +4,7 @@ src=open('alca.py').read().split('async def main')[0];exec(src)
 F=25
 MP={'lit':3.7,'table':3.14,'fenetre':0,'lampe':0,'linge':2.4,'plante':4.83,'velo':6.98}
 async def main():
-  test='test' in sys.argv
+  test='test' in sys.argv;portes='portes' in sys.argv
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);g=await b.new_page();g.on('pageerror',lambda e:print('ERR',e));await g.goto('http://localhost:8123/rendu/toki.html');await g.wait_for_function('window.G3',timeout=60000)
     E=lambda f,*a:g.evaluate(f'(a)=>{f}(...a)',list(a))
@@ -17,8 +17,9 @@ async def main():
       for i,(n,f,a) in enumerate(fix):
         x=im(await E(f,*a));x.thumbnail((168,168));sh.alpha_composite(x,((i%8)*170,(i//8)*170))
       sh.save('/tmp/planche2.png');return
+    if portes:fix=[x for x in fix if x[0].startswith('battant')]
     for n,f,a in fix:im(await E(f,*a)).save(f'toki/{n}.webp',quality=86,method=6)
-    for n,P in MP.items():
+    for n,P in ({} if portes else MP).items():
       if not P:continue
       k=round(P*F)
       for q in(False,True):
