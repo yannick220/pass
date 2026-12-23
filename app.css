@@ -97,3 +97,8 @@ a.row{color:inherit;text-decoration:none}
 @media(max-width:400px){.tri .lg{display:none}}
 .plg{position:absolute;right:14px;bottom:14px;z-index:3;width:46px;height:46px;border-radius:50%;background:var(--sheet);color:var(--ink);display:grid;place-items:center}.plg .ic{width:22px;height:22px}
 .plan.grand{position:absolute;inset:0;height:auto;z-index:320}.grand .plg{bottom:auto;top:calc(var(--st) + 18px);right:18px;width:54px;height:54px}.grand .plg .ic{width:25px;height:25px}.grand .plc{left:18px;bottom:calc(var(--sb) + 22px)}.grand .plc button{width:54px;height:54px}.grand .osm{top:calc(var(--st) + 16px)}
+
+/* simulations : portes à rejouer */
+.vis{display:flex;gap:10px;overflow-x:auto;margin:0 -24px;padding:6px 24px 8px;scrollbar-width:none;touch-action:pan-x}.vis button{flex:none;width:76px;height:76px;border-radius:50%;background:var(--panel);overflow:hidden;display:grid;place-items:center}.vis img{height:60px;width:auto;display:block}
+.sheet .scp{height:min(300px,36vh);background:var(--panel);display:grid;place-items:center}.scp .door{--w:min(142px,17.5vh);position:relative;left:18px;width:var(--w);height:calc(var(--w)*1.63);touch-action:auto}.scp .leafd{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}.scp .ouv2 .leafd{transform:rotateY(-112deg)}.scp .it{animation:none}.scp .in{visibility:hidden}.scp .ouv2 .in{visibility:visible}
+.cons .wm .sy path{fill:var(--accent)}
