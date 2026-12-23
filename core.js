@@ -81,7 +81,7 @@ function sheet(html,o={}){
   const A=app(),sh=document.createElement('button');sh.className='shade';sh.setAttribute('aria-label','Fermer');
   const el=document.createElement('section');el.className='sheet '+(o.top?'from-top ':'')+(o.cls||'');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
   el.innerHTML=`<div class="grab"></div><div class="sheet-in">${html}</div>`;
-  const z=100+sheets.length*10;sh.style.zIndex=z;el.style.zIndex=z+1;A.append(sh,el);const lvl=sheets.filter(x=>!x.dead).length,born=performance.now();/* hauteur selon le contenu, 5/6 de l'écran précédent au plus */el.style.maxHeight=`calc(${Math.max(45,100*Math.pow(5/6,lvl+1)).toFixed(2)}% + 60px)`;
+  const z=100+sheets.length*10;sh.style.zIndex=z;el.style.zIndex=z+1;A.append(sh,el);const lvl=sheets.filter(x=>!x.dead).length,born=performance.now();/* hauteur selon le contenu, au plus 5/6 de l'écran entier (alca), ou de l'écran précédent (itok) */el.style.maxHeight=`calc(${(NS==='alca'?250/3:Math.max(45,100*Math.pow(5/6,lvl+1))).toFixed(2)}% + 60px)`;
   const S={el,sh,o,y:0,depth:0,under:[...sheets].reverse().find(x=>!x.dead)||null};sheets.push(S);
   const H=()=>el.offsetHeight-60||1;
   S.draw=()=>{el.style.transform=`translate3d(0,${(o.top?-S.y:S.y).toFixed(1)}px,0) scale(${1-S.depth*.06})`};
