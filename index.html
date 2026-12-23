@@ -17,7 +17,7 @@
 <link rel="preload" href="icons/porte.webp" as="image">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/ma-800.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add('g3w');setTimeout(function(){if(!window.G3)document.documentElement.classList.remove('g3w')},8000);try{var p=JSON.parse(localStorage.getItem('pass.prefs')||'{}').theme||'auto';document.documentElement.dataset.theme=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('pass.prefs')||'{}').theme||'auto';document.documentElement.dataset.theme=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light'}catch(e){}</script>
 <link rel="stylesheet" href="core.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="compte.css">
@@ -30,6 +30,5 @@
 <script src="compte.js"></script>
 <script src="amis.js"></script>
 <script src="app.js"></script>
-<script src="pass3d.js" defer></script>
 </body>
 </html>
