@@ -30,6 +30,7 @@ Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appar
 - `compte.css`, `compte.js` : comptes, connexion, photo
 - `amis.js` : amis et messages
 - `notifs.js` : messages et notifications
+- `ensemble.js` : louer à plusieurs et cautions
 - `eleves.js` : élèves du lycée, liste par année et validation
 - `admin.css`, `admin.js` : espace administrateur
 - `app.css`, `app.js` : les écrans

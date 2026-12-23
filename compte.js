@@ -1,6 +1,6 @@
 /* Comptes de itok. Prototype sans serveur : tout reste sur l'appareil, le mot de passe n'est jamais gardé en clair. */
 const blank={seeker:()=>({crit:{budget:550,max:20,arrive:'2027-08-25',kind:'Studio',prio:['Meublé']},saved:{},out:[],news:null}),giver:()=>({}),owner:()=>({})};
-const baseSeed=()=>({v:3,homes:[],doss:[],qa:{},links:[],reqs:[],chats:{},users:{},eleves:{ans:{},ok:{},no:{}},mails:[],closed:[]});
+const baseSeed=()=>({v:3,homes:[],doss:[],qa:{},links:[],reqs:[],chats:{},users:{},eleves:{ans:{},ok:{},no:{}},mails:[],closed:[],grp:[]});
 const ukey=(u,r)=>'u.'+u+'.'+r,BK=Object.keys(baseSeed()),ROLES=['seeker','giver','owner'];
 let base=store.get('base');if(!base||base.v!==3){base=baseSeed();store.set('base',base);store.del('state')}
 const readU=(u,r)=>store.get(ukey(u,r));
@@ -21,7 +21,7 @@ const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;do{c=[...cry
 /* ---------- Personnes ---------- */
 const initials=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),hue=n=>['#2F67F6','#E08A00','#E4573A','#0F9474','#7A4AE0'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
 const sn=(f,l)=>(f+' '+(l?l[0].toUpperCase()+'.':'')).trim();
-function person(k){const u=st.users[k.slice(2)]||{first:'Compte supprimé',last:''};return{k,name:sn(u.first,u.last),first:u.first,photo:u.photo,cls:u.school||'',age:age(u.birth),guar:u.guar||'',bio:u.bio||''}}
+function person(k){const u=st.users[k.slice(2)]||{first:'Compte supprimé',last:''};return{k,name:sn(u.first,u.last),first:u.first,photo:u.photo,cls:u.school||'',age:age(u.birth),cau:cauOf(u),bio:u.bio||''}}
 const pic=(p,cls='',css='')=>`<span class="dot ${cls}" style="background:${hue(p.name)};${css}">${p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name))}</span>`;
 const avBig=()=>{const u=user();return `<button class="av press" id="pg" aria-label="Changer ma photo" data-pop>${u.photo?`<img src="${u.photo}" alt="">`:`<b>${esc(initials((u.first||'')+' '+(u.last||'')))}</b>`}</button><button class="avp press" tabindex="-1" aria-hidden="true" onclick="photoPick()">${icon('cam')}</button>`};
 const F=(id,l,v,x='')=>`<label class="field" data-in><span>${l}</span><input id="${id}" value="${esc(v)}" ${x}></label>`;
@@ -77,4 +77,4 @@ function logout(){save();ses=null;store.del('session');K.closeAll();setTimeout(l
 function wipe(){confirm('Supprimer ton compte et ses données ?','Supprimer',()=>{wipeUser(ses.uid);ses=null;store.del('session');K.closeAll();setTimeout(login,calm()?0:320)})}
 function wipeUser(u){const k='u:'+u;for(const c in st.chats)if(c.split('|').includes(k))delete st.chats[c];
   /* un logement transmis puis confirmé reste chez son propriétaire, et inversement */st.homes=st.homes.filter(h=>{if(h.own!==k&&h.by!==k)return true;if(h.own===k){h.own=null;h.ok=false}if(h.by===k)h.by=null;return h.own||h.by});st.homes.forEach(h=>{if(h.pick===k)h.pick=null});
-  const live=homes().map(h=>h.id);st.doss=st.doss.filter(d=>d.k!==k&&live.includes(d.h));for(const i in st.qa){st.qa[i]=st.qa[i].filter(m=>m.f!==k);if(!live.includes(+i))delete st.qa[i]}st.links=st.links.filter(l=>!l.includes(k));st.reqs=st.reqs.filter(r=>r.a!==k&&r.b!==k);delete st.users[u];if(st.eleves){delete st.eleves.ok[u];delete st.eleves.no[u]}save();ROLES.forEach(r=>store.del(ukey(u,r)));}
+  const live=homes().map(h=>h.id);st.doss=st.doss.filter(d=>d.k!==k&&live.includes(d.h));for(const i in st.qa){st.qa[i]=st.qa[i].filter(m=>m.f!==k);if(!live.includes(+i))delete st.qa[i]}st.links=st.links.filter(l=>!l.includes(k));st.reqs=st.reqs.filter(r=>r.a!==k&&r.b!==k);st.grp=grps().filter(g=>g.host!==k&&live.includes(g.h));st.grp.forEach(g=>g.m=g.m.filter(x=>x.k!==k));st.grp=st.grp.filter(g=>g.m.length);st.doss.forEach(d=>{if(d.m)d.m=d.m.filter(x=>x!==k)});delete st.users[u];if(st.eleves){delete st.eleves.ok[u];delete st.eleves.no[u]}save();ROLES.forEach(r=>store.del(ukey(u,r)));}
