@@ -146,3 +146,5 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balan
 /* écriture aidée */.aid{margin:-2px 0 14px}.aid:empty,.aid[hidden]{display:none}.lg-card .aid .chip,.sheet .aid .chip{height:40px;padding:0 15px;font-size:13.5px}
 
 .btn.att{opacity:.6}.lg-alt [hidden]{display:none}
+
+#r.adm{position:relative}#r.adm .seg{visibility:hidden}#r.adm:after{content:'Administrateur';position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:900;letter-spacing:-.05em;padding-bottom:14px}
