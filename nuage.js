@@ -43,7 +43,7 @@ const NU=(()=>{
   const moiRole=()=>st.role,ETAT_NON=['role'],etat=()=>{const u={};for(const k in st)if(!ETAT_NON.includes(k)&&!BK.includes(k))u[k]=st[k];return u};
   const fiche=()=>{const u=user();return{first:u.first,last:(u.last||'')[0]||'',age:age(u.birth),cls:u.cls||'',bio:u.bio||'',cau:AL?undefined:cauOf(u)}};
   const membres=c=>(c.members||[c]).map(m=>id(m.k)),sansOk=c=>{const x=structuredClone(c);delete x.ok;(x.members||[]).forEach(m=>delete m.ok);return x};
-  /* le CV joint à ma candidature */O.cv=()=>{const m=st.me||{},p=person(K_());return{first:m.first||'',last:(m.last||'')[0]||'',city:m.city||'',school:m.school||'',cls:m.cls||'',exp:m.exp||[],past:((p.cv||[])[1]||[]).slice(0,20)}};
+  /* le CV joint à ma candidature */O.cv=()=>{const m=st.me||{},p=person(K_());return{...(mineur(ageDe(K_()))?{min:true}:{}),first:m.first||'',last:(m.last||'')[0]||'',city:m.city||'',school:m.school||'',cls:m.cls||'',exp:m.exp||[],past:((p.cv||[])[1]||[]).slice(0,20)}};
   const E={
     profils:{pack(){const u=st.users[U];if(!u||!u.first)return{};const o={first:u.first,ini:(u.last||'')[0]||'',photo:u.photo||null,cls:u.cls||'',['r_'+APP]:O.roles||[moiRole()]};if(AL){o.n=moiRole()==='student'?Object.values(st.apps).filter(x=>x==='ok').length:(D.profils&&D.profils.get(U)||{}).n||0;if(st.pro)o.pro={org:st.pro.org||'',types:st.pro.types||[],city:st.pro.city||''}}return{[U]:o}},fus:true},
     prives:{pack(){const u=st.users[U];return u&&u.first?{[U]:{j:J({last:u.last||'',birth:u.birth||'',school:u.school||'',bio:u.bio||'',cau:u.cau,code:u.code||'',mail:auth.currentUser&&auth.currentUser.email||''})}}:{}}},
