@@ -30,6 +30,7 @@ Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appar
 - `compte.css`, `compte.js` : comptes, connexion, photo
 - `amis.js` : amis et messages
 - `notifs.js` : messages et notifications
+- `plan.js` : plan entre le logement et le lycée, adresses
 - `ensemble.js` : louer à plusieurs et cautions
 - `eleves.js` : élèves du lycée, liste par année et validation
 - `admin.css`, `admin.js` : espace administrateur
@@ -45,3 +46,5 @@ cd src3d && npm i three qrcode-generator jsqr esbuild
 npx esbuild qr.js --bundle --minify --format=iife --outfile=../qr.js
 ```
 Sans WebGL, les dessins à plat s'affichent à la place.
+
+Icônes : Phosphor Icons, licence MIT, https://phosphoricons.com
