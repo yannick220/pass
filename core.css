@@ -144,3 +144,5 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balan
 .v3,.room{position:absolute;inset:0;display:block;container-type:size;pointer-events:none}.v3 img,.room img,.key3 img{position:absolute;display:block;-webkit-user-drag:none;user-select:none}
 
 /* écriture aidée */.aid{margin:-2px 0 14px}.aid:empty,.aid[hidden]{display:none}.lg-card .aid .chip,.sheet .aid .chip{height:40px;padding:0 15px;font-size:13.5px}
+
+.btn.att{opacity:.6}.lg-alt [hidden]{display:none}
