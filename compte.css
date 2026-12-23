@@ -36,3 +36,5 @@
 .fr .q{flex:none}@media(max-width:380px){.fr{padding:0 16px 0 20px}.fr b{font-size:25px;letter-spacing:.03em}.fr .inv{padding:0 14px}}@media(max-width:350px){.login .seg button{font-size:13px;letter-spacing:-.03em;padding:0}}
 .sheet .hd3{display:flex;align-items:center;justify-content:space-between;gap:12px}.hd3 .rnd{width:56px;height:56px;margin:-10px 0}
 .splash b{font-size:min(84px,22vw);letter-spacing:-.05em}.avant .sy{position:absolute;left:50%;top:50%;height:150px;transform:translate(-50%,-50%)}
+
+/* logotype */.lt{display:block;height:.86em;width:auto;overflow:visible}.wm,.splash b{letter-spacing:0!important;align-items:flex-end}.ii{margin-right:.069em}.ii .sy{display:block}.wm i:nth-child(2),.splash b i:nth-child(2){margin-right:.041em}.wm i:nth-child(3),.splash b i:nth-child(3){margin-right:.059em}
