@@ -4,7 +4,7 @@ const reqIn=()=>(st.reqs||[]).filter(r=>r.b===meK()).map(r=>r.a),reqOut=()=>(st.
 const byCode=c=>{const u=Object.keys(st.users).find(u=>st.users[u].code===c);return u?'u:'+u:null};
 const link=(a,b)=>{st.reqs=st.reqs.filter(r=>!((r.a===a&&r.b===b)||(r.a===b&&r.b===a)));if(!amis(a).includes(b))st.links.push([a,b]);save()};
 const PAGE='https://yannick220.github.io/pass/',invUrl=()=>PAGE+'?ami='+user().code,codeFrom=t=>{const m=/[?&#]ami=([A-Za-z0-9]+)/.exec(t);return(m?m[1]:t.trim().split('/').pop()).toUpperCase()};
-const invText=()=>`Rejoins-moi sur toki\n${invUrl()}\nMon code : ${user().code}`;
+const invText=()=>`Rejoins-moi sur itok\n${invUrl()}\nMon code : ${user().code}`;
 async function invite(){try{if(navigator.share)return await navigator.share({text:invText()});await navigator.clipboard.writeText(invText());toast('Invitation copiée')}catch(_){}}
 function addByCode(raw){const c=codeFrom(raw||''),bad=t=>{snd.drop();buzz([20,40,20]);toast(t,'x');return false};if(c.length!==6)return bad('Le code a 6 caractères');const k=byCode(c);if(k===meK())return bad('C’est ton propre code');if(!k)return bad('Code introuvable');if(amis().includes(k))return bad('Vous êtes déjà amis');if(reqIn().includes(k)){link(k,meK());snd.win();toast('Vous êtes amis !','people')}else{if(!reqOut().includes(k))st.reqs.push({a:meK(),b:k});save();snd.pop();buzz(10);toast('Demande envoyée','send')}redraw();return true}
 const redraw=()=>document.dispatchEvent(new Event('amis'));

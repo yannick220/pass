@@ -1,6 +1,6 @@
 {
-  "name": "toki — le logement se transmet",
-  "short_name": "toki",
+  "name": "itok — le logement se transmet",
+  "short_name": "itok",
   "description": "Le logement étudiant se transmet de clé en clé",
   "lang": "fr",
   "start_url": "./",

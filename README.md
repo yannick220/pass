@@ -1,4 +1,4 @@
-# toki — le logement se transmet
+# itok — le logement se transmet
 
 Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
 
@@ -25,7 +25,7 @@ Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appar
 
 ## Fichiers
 - `index.html` : la page
-- `core.css`, `core.js` : le moteur commun à alca et toki (ressorts, panneaux, thèmes, sons)
+- `core.css`, `core.js` : le moteur commun à alca et itok (ressorts, panneaux, thèmes, sons)
 - `donnees.js` : les logements d'exemple
 - `compte.css`, `compte.js` : comptes, connexion, photo
 - `amis.js` : amis et messages

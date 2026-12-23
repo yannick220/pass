@@ -1,4 +1,4 @@
-/* toki — le logement se transmet */
+/* itok — le logement se transmet */
 /* Logements : les exemples, puis ceux des comptes. own = propriétaire, by = locataire qui part. */
 const homes=()=>[...HOMES.filter(h=>!(st.closed||[]).includes(h.id)),...st.homes],home=id=>homes().find(h=>h.id==parseInt(id));
 const dt=(s,o={day:'numeric',month:'long'})=>new Date(s+'T00:00').toLocaleDateString('fr-FR',o).replace(/^1 /,'1er '),plural=(n,w)=>n+' '+w+(n>1?'s':'');
@@ -18,11 +18,11 @@ const pool=()=>street().filter(h=>!st.saved[h.id]&&!st.out.includes(h.id)).sort(
 const keys=()=>Object.keys(st.saved).map(home).filter(Boolean).sort((a,b)=>score(b)-score(a));
 const arc=s=>{const C=2*Math.PI*44;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#E3EAFB"/><circle cx="50" cy="50" r="44" stroke="var(--c)" stroke-dasharray="${C*s/100} ${C}"/></svg>`};
 /* le nom et la porte du logo */
-const WORD=['t','o','k','<span class="ii">ı</span>'];
+const WORD=['<span class="ii">ı</span>','t','o','k'];
 /* la porte du logo : 16 images, de fermée à ouverte */
 const DR=i=>`${(i%4)*100/3}% ${Math.floor(i/4)*100/3}%`,PORTE=(i=0,c='')=>`<span class="dr ${c}" style="background-position:${DR(i)}" aria-hidden="true"></span>`;
 const ouvre=(e,a,b,d,delay=0)=>{const n=b-a+1;if(calm())return e.style.backgroundPosition=DR(b);return e.animate([...Array.from({length:n},(_,i)=>({backgroundPosition:DR(a+i),easing:'steps(1,end)',offset:i/n})),{backgroundPosition:DR(b),offset:1}],{duration:d,delay,fill:'forwards'})};
-const LOGO=()=>`${PORTE(8,'lgd')}<b class="wm" aria-label="toki">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
+const LOGO=()=>`${PORTE(8,'lgd')}<b class="wm" aria-label="itok">${WORD.map(x=>`<i>${x}</i>`).join('')}</b>`;
 
 /* ---------- La rue ---------- */
 let TB=null,road=null;
@@ -121,7 +121,7 @@ function homeForm(h,done,adm){const neu=!h,w=neu?draft():structuredClone(h);shee
   if(!neu&&!adm)$('#rm',el).onclick=()=>removeH(h)}})}
 function removeH(h){confirm('Retirer ce logement ?','Retirer',()=>{st.homes=st.homes.filter(x=>x!==h);st.doss=st.doss.filter(d=>d.h!==h.id);delete st.qa[h.id];save();K.closeAll();snd.drop();setTimeout(refresh,calm()?0:300)})}
 /* le locataire donne le code du logement, le propriétaire le confirme */
-const invOwner=async h=>{const t=`Confirme mon logement sur toki\n${PAGE}\nCode du logement : ${h.code}`;try{if(navigator.share)return await navigator.share({text:t});await navigator.clipboard.writeText(t);toast('Code copié')}catch(_){}};
+const invOwner=async h=>{const t=`Confirme mon logement sur itok\n${PAGE}\nCode du logement : ${h.code}`;try{if(navigator.share)return await navigator.share({text:t});await navigator.clipboard.writeText(t);toast('Code copié')}catch(_){}};
 function claim(){sheet(`<h2 data-in>Code du logement</h2><form><label class="field" data-in><input id="hc" placeholder="Ex. K7QX2M" aria-label="Code du logement" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font-size:24px;font-weight:900;letter-spacing:.1em;text-align:center;height:70px;border-radius:35px"></label><button class="btn pri wide press big" data-in>Confirmer</button></form>`,{init(el){setTimeout(()=>$('#hc',el).focus(),calm()?0:420);$('form',el).onsubmit=e=>{e.preventDefault();const c=$('#hc',el).value.trim().toUpperCase(),h=st.homes.find(h=>h.code===c),bad=t=>{shake($('#hc',el));snd.drop();toast(t,'x')};if(!h)return bad('Code introuvable');if(h.own)return bad('Logement déjà confirmé');if(h.by===meK())return bad('Tu ne peux pas confirmer ton propre logement');h.own=meK();h.ok=true;st.cur=h.id;save();K.closeAll();snd.win();buzz([10,30,10]);setTimeout(()=>{refresh();toast('Logement vérifié','shield')},calm()?0:300)}}})}
 function addHome(){sheet(`<div class="stack"><button class="btn pri wide press big" id="n" data-in>${icon('home')}Publier un logement</button><button class="btn wide press big" id="c" data-in>${icon('key')}J’ai un code</button></div>`,{init(el,S){const go=f=>()=>{S.close();setTimeout(f,calm()?0:260)};$('#n',el).onclick=go(()=>homeForm());$('#c',el).onclick=go(claim)}})}
 

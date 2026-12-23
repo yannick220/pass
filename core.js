@@ -183,8 +183,8 @@ function moment(html,o={}){const m=document.createElement('section');m.className
   if(!calm())m.animate([{clipPath:`circle(0 at ${x}px ${y}px)`},{clipPath:`circle(${R}px at ${x}px ${y}px)`}],{duration:620,easing:'cubic-bezier(.6,0,.15,1)'});
   m._close=cb=>{if(m._dead)return;m._dead=true;const end=()=>{m.remove();o.onclose&&o.onclose();typeof cb==='function'&&cb()};if(calm())return end();m.animate([{clipPath:`circle(${R}px at ${x}px ${H-50}px)`},{clipPath:`circle(0 at ${x}px ${H-50}px)`}],{duration:460,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).onfinish=end};
   enter(m,260);$$('[data-close]',m).forEach(b=>b.onclick=()=>m._close());m.focus({preventScroll:true});o.init&&o.init(m);return m}
-function splash(word,o={}){const s=document.createElement('div');s.className='splash';s.innerHTML=`${o.pre||''}<b>${[...word].map(c=>`<i>${c}</i>`).join('')}</b>`;app().append(s);if(calm()){s.remove();return Promise.resolve()}
-  $$('i',s).forEach((e,i)=>from(e,{transform:`translateY(130px) rotate(${i%2?24:-24}deg)`},{delay:80+i*70,ease:POP}));
+function splash(word,o={}){const s=document.createElement('div');s.className='splash';s.innerHTML=`${o.pre||''}<b>${[...word].map(c=>`<i>${c}</i>`).join('')}</b>`;app().append(s);/* l'écran posé par la page dès le premier affichage */const av=$('.avant');av&&av.remove();if(calm()){s.remove();return Promise.resolve()}
+  $$('i',s).forEach((e,i)=>from(e,{transform:`translateY(130px) rotate(${i%2?24:-24}deg)`},{delay:(o.delay||80)+i*70,ease:POP}));
   o.init&&o.init(s);return new Promise(r=>setTimeout(()=>{const H=app().offsetHeight,W=app().offsetWidth;r();s.animate([{clipPath:`circle(${H}px at 50% 50%)`},{clipPath:`circle(0 at 50% 50%)`}],{duration:520,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=()=>s.remove()},o.time||950))}
 
 /* ---------- Icônes ---------- */

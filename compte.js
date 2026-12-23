@@ -1,4 +1,4 @@
-/* Comptes de toki. Prototype sans serveur : tout reste sur l'appareil, le mot de passe n'est jamais gardé en clair. */
+/* Comptes de itok. Prototype sans serveur : tout reste sur l'appareil, le mot de passe n'est jamais gardé en clair. */
 const blank={seeker:()=>({crit:{budget:550,max:20,arrive:'2027-08-25',kind:'Studio',prio:['Meublé']},saved:{},out:[],news:null}),giver:()=>({}),owner:()=>({})};
 const baseSeed=()=>({v:3,homes:[],doss:[],qa:{},links:[],reqs:[],chats:{},users:{},eleves:{ans:{},ok:{},no:{}},mails:[],closed:[]});
 const ukey=(u,r)=>'u.'+u+'.'+r,BK=Object.keys(baseSeed()),ROLES=['seeker','giver','owner'];

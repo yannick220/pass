@@ -1,5 +1,5 @@
 const {$,$$,esc,store,calm,clamp,Spring,POP,SOFT,from,gulp,shake,roll,snd,buzz,rect,sheet,icon,toast,burst,ring,fly,moment,confirm}=K;
-/* Illustrations de toki : portes, pièces, clés, maison */
+/* Illustrations de itok : portes, pièces, clés, maison */
 const DC=[['#2F67F6','#1E4BC4'],['#FFB82E','#E09408'],['#FF6F51','#DB4E31'],['#12A983','#0B8465'],['#8B5CF6','#6B3FD4']];
 const dc=h=>DC[(h.id-1)%DC.length];
 /* La pièce : des meubles en images, posés selon les équipements. u = une unité de décor */
