@@ -102,3 +102,4 @@ a.row{color:inherit;text-decoration:none}
 .vis{display:flex;gap:10px;overflow-x:auto;margin:0 -24px;padding:6px 24px 8px;scrollbar-width:none;touch-action:pan-x}.vis button{flex:none;width:76px;height:76px;border-radius:50%;background:var(--panel);overflow:hidden;display:grid;place-items:center}.vis img{height:60px;width:auto;display:block}
 .sheet .scp{height:min(300px,36vh);background:var(--panel);display:grid;place-items:center}.scp .door{--w:min(142px,17.5vh);position:relative;left:18px;width:var(--w);height:calc(var(--w)*1.63);touch-action:auto}.scp .leafd{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}.scp .ouv2 .leafd{transform:rotateY(-112deg)}.scp .it{animation:none}.scp .in{visibility:hidden}.scp .ouv2 .in{visibility:visible}
 .cons .wm .sy path{fill:var(--accent)}
+/* petit écran : la place au nom du logement, les visages suffisent */@media(max-width:400px){.row .faces~.rnd.fill{display:none}}
