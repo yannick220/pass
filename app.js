@@ -89,7 +89,7 @@ const mineH=()=>st.homes.filter(h=>st.role==='owner'?h.own===meK():h.by===meK())
 const sendDoss=h=>{const g=grpOf(h),m=g?g.m.map(x=>x.k):[];st.saved[h.id]='sent';if(!st.doss.some(d=>d.h===h.id&&d.k===meK()))st.doss.push({h:h.id,k:meK(),t:Date.now(),...(m.length?{m}:{})});if(g){g.sent=true;m.forEach(k=>withSeeker(k,d=>{d.saved[h.id]='sent';(d.notes=d.notes||[]).push(`Dossier commun envoyé : ${h.type}, ${h.zone}`)}))}save()};
 const unsend=h=>{quitteG(h);st.doss=st.doss.filter(d=>!(d.h===h.id&&d.k===meK()));save()};
 /* appui long, puis hors du panneau : le logement retourne dans la rue */
-function plk(r,top){const h=home(r.dataset.id);K.pluck(r,{top,can:()=>!['won','lost'].includes(stat(h.id)),ask:()=>stat(h.id)==='sent'?['Retirer ton dossier ?','Retirer']:null,out(){unsend(h);delete st.saved[h.id];st.out=st.out.filter(i=>i!==h.id);save();if(road)road.sync(h.id);refresh();snd.pop()}})}
+function plk(r,top){const h=home(r.dataset.id);K.pluck(r,{top,can:()=>!['won','lost'].includes(stat(h.id)),ask:()=>stat(h.id)==='sent'?['Retirer ton dossier ?','Retirer']:null,out(){unsend(h);delete st.saved[h.id];st.out=st.out.filter(i=>i!==h.id);save();if(road)road.sync(h.id);refresh();K.closeAll();snd.pop()}})}
 const critOf=k=>(seekOf(k)||blank.seeker()).crit;
 const cands=h=>st.doss.filter(d=>d.h===h.id&&st.users[d.k.slice(2)]&&(h.pick===d.k||!cut(d.k))).map(d=>{const ks=[d.k,...(d.m||[]).filter(k=>st.users[k.slice(2)])],p=person(d.k);return{k:d.k,ks,p,nm:ks.length>1?prenoms(ks):p.name,ct:ks.map(k=>person(k).first).join(' + '),av:ks.length>1?faces(ks,4):pic(p),c:critOf(d.k),s:fit(h,critOf(d.k)).s}}).sort((a,b)=>b.s-a.s);
 
