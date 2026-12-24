@@ -1,4 +1,4 @@
-# itok — le logement se transmet
+# itok : le logement se transmet
 
 Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
 
@@ -12,7 +12,7 @@ Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
 - Bas : ça m'intéresse
 - Haut : écarter
 - Toucher : ouvrir la porte
-- Appui long sur une ligne, puis hors du panneau : retour dans la rue
+- Appui long sur une ligne, puis glisser vers le milieu : retour dans la rue
 
 ## Organisation
 - En haut à gauche : profil, avec les paramètres dans son coin droit
@@ -20,31 +20,28 @@ Une rue de portes. Chaque logement gardé devient une clé sur le trousseau.
 - En haut au centre : ce qu'on écarte
 - En bas : ce qu'on garde, puis qu'on valide
 
-## Comptes
-Prototype sans serveur : comptes, amis, messages et dossiers restent sur l'appareil. Le mot de passe est gardé sous forme d'empreinte salée. Les quatre logements d'exemple ne répondent pas.
-
 ## Fichiers
-- `index.html` : la page
-- `core.css`, `core.js` : le moteur commun à alca et itok (ressorts, panneaux, thèmes, sons)
-- `donnees.js` : les logements d'exemple
-- `compte.css`, `compte.js` : comptes, connexion, photo
-- `amis.js` : amis et messages
-- `notifs.js` : messages et notifications
-- `plan.js` : plan entre le logement et le lycée, adresses
-- `ensemble.js` : louer à plusieurs et cautions
-- `eleves.js` : élèves du lycée, liste par année et validation
-- `admin.css`, `admin.js` : espace administrateur
-- `app.css`, `app.js` : les écrans
-- `art.js` : les illustrations
-- `images.js`, `img/` : visuels 3D calculés à l’avance, lus comme de simples images (sources dans `src3d/`)
-- `fonts/` : Montserrat Alternates
+Communs à alca et itok (à modifier dans les deux dépôts à la fois) :
+- `core.css`, `core.js` : ressorts, panneaux, thèmes, sons, icônes
+- `commun.js` : comptes, photo, amis, QR codes, notifications, réglages
+- `nuage.js` : comptes et données en ligne (Firebase). Les droits sont décidés par les règles du serveur, pas ici
+- `sur.js` : signaler et bloquer. `regles.js` : texte des règles et de la confidentialité
+- `eleves.js` : liste du lycée et validation des élèves
+- `images.js` : lecture des visuels 3D calculés à l'avance (`img/`, sources dans `src3d/`)
+- `firebase.js`, `qr.js` : bibliothèques compilées
 
-## Recompiler
+Propres à itok :
+- `app.css`, `app.js` : les écrans
+- `compte.css`, `compte.js` : connexion et profils. `amis.js` : conversations. `notifs.js` : nouveautés
+- `ensemble.js` : louer à plusieurs et cautions. `plan.js` : carte, trajets et adresses (`carte/`)
+- `admin.css`, `admin.js` : espace administrateur
+- `art.js`, `donnees.js` : illustrations, logements d'exemple (hors ligne seulement)
+- `service-worker.js` : cache hors ligne. Changer le numéro de `CACHE` à chaque publication
+
+## Recompiler le lecteur de QR codes
 ```
-cd src3d && npm i three qrcode-generator jsqr esbuild
-- `images.js`, `img/` : visuels 3D calculés à l’avance, lus comme de simples images (sources dans `src3d/`)
+cd src3d && npm i qrcode-generator jsqr esbuild
 npx esbuild qr.js --bundle --minify --format=iife --outfile=../qr.js
 ```
-Sans WebGL, les dessins à plat s'affichent à la place.
 
 Icônes : Phosphor Icons, licence MIT, https://phosphoricons.com

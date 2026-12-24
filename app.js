@@ -1,7 +1,7 @@
 /* itok — le logement se transmet */
 /* Logements : les exemples, puis ceux des comptes. own = propriétaire, by = locataire qui part. */
 const homes=()=>[...HOMES.filter(h=>!(st.closed||[]).includes(h.id)),...st.homes],home=id=>homes().find(h=>h.id==parseInt(id));
-const dt=(s,o={day:'numeric',month:'long'})=>new Date(s+'T00:00').toLocaleDateString('fr-FR',o).replace(/^1 /,'1er '),plural=(n,w)=>n+' '+w+(n>1?'s':'');
+const dt=(s,o={day:'numeric',month:'long'})=>new Date(s+'T00:00').toLocaleDateString('fr-FR',o).replace(/^1 /,'1er ');
 const css=h=>{const[c,d]=dc(h);return `--c:${c};--d:${d}`};
 
 /* ---------- Compatibilité, recalculée à partir des vrais critères ---------- */
@@ -56,7 +56,7 @@ class Road{
     s.addEventListener('pointerdown',e=>{if(this.busy||!this.L().length)return;d={x:e.clientX,y:e.clientY,lx:e.clientX,t:performance.now(),v:0,p0:this.p,el:e.target.closest('.door')};try{s.setPointerCapture(e.pointerId)}catch(_){}});
     s.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,n=performance.now();d.v=d.v*.6+.4*(e.clientX-d.lx)/Math.max(1,n-d.t)*1000;d.lx=e.clientX;d.t=n;if(!d.ax&&Math.hypot(dx,dy)>8)d.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(!d.ax)return;
       if(d.ax==='x'){const m=this.L().length-1;let p=d.p0-dx/this.gap;if(p<0)p*=.3;if(p>m)p=m+(p-m)*.3;this.sp.set(p)}else{const D=this.D.get(this.cur().id);D.Y.set(dy>0?dy*.5:dy);D.R.set(dy<0?dy*.03:0);cue($('.cue:not(.no)',D.el),(dy-24)/90);cue($('.cue.no',D.el),(-dy-24)/90);TB.pull('cles',dy/110);TB.pull('ecartes',-dy/110)}});
-    const up=e=>{if(!d)return;const a=d;d=null;const dx=e.clientX-a.x,dy=e.clientY-a.y,h=this.cur(),D=this.D.get(h.id);$$('.cue',D.el).forEach(c=>cue(c,0));TB.pull('cles',0);TB.pull('ecartes',0);
+    const up=e=>{if(!d)return;const a=d;d=null;const dy=e.clientY-a.y,h=this.cur(),D=this.D.get(h.id);$$('.cue',D.el).forEach(c=>cue(c,0));TB.pull('cles',0);TB.pull('ecartes',0);
       if(!a.ax){if(e.type!=='pointerup')return;if(!a.el)return;const T=[...this.D.values()].find(x=>x.el===a.el);if(T&&T.i!==this.i)return this.go(T.i);return visit(h)}
       if(a.ax==='x'){const fl=Math.abs(a.v)>350;return this.go(fl?Math.round(a.p0)-Math.sign(a.v):Math.round(this.p),-a.v/this.gap)}
       if(e.type==='pointerup'&&dy>95){D.Y.to(0);return take(h)}if(e.type==='pointerup'&&dy<-95)return drop(h);D.Y.to(0);D.R.to(0)};
@@ -176,9 +176,6 @@ const won=h=>{snd.win();big({t:'C’est chez toi',s:`${h.type}, ${h.zone}`,k:sco
 /* le bouton Paramètres, en face du titre */
 /* questionnaire : l'adresse de l'administrateur n'apparaît nulle part */
 const SUJETS=['Un problème','Une idée','Mon inscription','Un logement','Autre'];
-function contact(){let su='',gr='';sheet(`<h2 data-in>Écrire à l’administrateur</h2><form><div class="h3" data-in>C’est à propos de</div><div class="chips" data-in id="su">${SUJETS.map(t=>`<button type="button" class="chip press">${t}</button>`).join('')}</div>${G('gr',`<div class="h3">Est-ce bloquant ?</div><div class="chips" id="gr">${['Oui','Un peu','Non'].map(t=>`<button type="button" class="chip press">${t}</button>`).join('')}</div>`)}<label class="field" data-in style="margin-top:20px"><span>Message</span><textarea id="ms" maxlength="800"></textarea></label><div class="foot"><button class="btn pri wide press big">${icon('send')}Envoyer</button></div></form>`,{init(el,S){pick($('#su',el),t=>{su=t;const g=$('.gx',el),on=t==='Un problème';g.classList.toggle('on',on);g.inert=!on});$('.gx',el).inert=true;pick($('#gr',el),t=>gr=t);
-  $('form',el).onsubmit=e=>{e.preventDefault();const t=$('#ms',el).value.trim();if(!su)return shake($('#su',el)),toast('Choisis un sujet','x');if(!t)return shake($('#ms',el)),toast('Écris ton message','x');(st.mails=st.mails||[]).push({id:NU.on?NU.nid():Date.now(),u:ses.uid,r:st.role,s:su,g:su==='Un problème'?gr:'',t,d:Date.now()});save();S.close();snd.pop();buzz(10);avatar();adminPip();toast('Message envoyé','send')}}})}
-function params(){sheet(`<h2 data-in>Paramètres</h2><div id="ap"></div><div class="stack" data-in style="margin-top:22px"><button class="btn wide press big" id="wa">${icon('chat')}Écrire à l’administrateur</button>${RGB()}<button class="btn wide press big" id="lo">Se déconnecter</button><button class="btn wide press big" id="wi" style="background:none;color:var(--accent-ink)">Supprimer mon compte</button></div>`,{init(el){K.settings($('#ap',el));rgBind(el);$('#wa',el).onclick=contact;$('#lo',el).onclick=logout;$('#wi',el).onclick=wipe}})}
 function start(){setTimeout(trajets,2600);K.closeAll();consOpen();if(road)road.ro.disconnect();road=null;TB=null;const r=st.role,q={id:'questions',label:'Questions',icon:'chat'};
   const C={seeker:{main:'rue',render:V.rue,veil:false,bin:'ecartes',tools:[{id:'crit',label:'Critères',icon:'filter'}],dock:{id:'cles',label:'Intéressé',icon:'heart'}},
     giver:{main:'logement',render:V.logement,scroll:1,tools:[],dock:q},
