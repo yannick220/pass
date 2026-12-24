@@ -148,3 +148,10 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balan
 .btn.att{opacity:.6}.lg-alt [hidden]{display:none}
 
 #r.adm{position:relative}#r.adm .seg{visibility:hidden}#r.adm:after{content:'Administrateur';position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:900;letter-spacing:-.05em;padding-bottom:14px}
+/* signaler, bloquer, règles */
+.btn.sgn{background:none;color:var(--mute);height:46px;font-size:15px;margin-top:10px}.sgn .ic{width:20px;height:20px}.sgp{margin-top:14px;font-size:13.5px;line-height:1.45}
+.chh #mo{flex:none;margin-left:auto;width:48px;height:48px;background:var(--panel)}
+.sgb{background:var(--sheet);border-radius:24px;padding:14px 16px;margin:0 0 10px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.sgb b{display:block;margin-bottom:4px}.sgb>span{display:block;color:var(--mute);font-weight:600}.sgb .chips{margin-top:10px}
+.fgl{display:inline-grid;place-items:center;vertical-align:middle;width:30px;height:30px;margin:-8px -8px -8px 4px;color:inherit;opacity:.65}.fgl .ic{width:15px;height:15px}
+.rg p{margin:0 0 10px;line-height:1.5;font-weight:600;font-size:15.5px}.rg-b{background:var(--panel);border-radius:32px;padding:20px 22px 12px}.rg-b p{font-weight:800}.rg-t{font-size:20px;font-weight:900;letter-spacing:-.03em;margin:28px 4px 10px}.rg-l{margin:0 4px}.rg-d{color:var(--mute);margin:24px 4px 0!important;font-size:13.5px!important}
+.sheet #bq .btn{background:var(--sheet)}.lg-rg{display:block;width:100%;padding:0 10px 12px;margin-top:-6px;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--mute);text-align:center}.lg-rg u{text-underline-offset:3px}

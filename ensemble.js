@@ -3,7 +3,7 @@
 const grps=()=>st.grp||[],grpOf=(h,k=meK())=>grps().find(g=>g.h===h.id&&(g.host===k||g.m.some(x=>x.k===k&&x.ok)));
 const faces=(ks,m=3)=>`<span class="faces sm">${ks.slice(0,m).map(k=>pic(person(k))).join("")}</span>`;
 const gens=g=>[g.host,...g.m.map(x=>x.k)],complet=g=>g.m.every(x=>x.ok),placesG=h=>/coloc/i.test(h.kind+h.type)?3:1;
-const invG=()=>st.role!=='seeker'?[]:grps().filter(g=>{const h=home(g.h);return h&&!h.pick&&g.m.some(x=>x.k===meK()&&!x.ok)});
+const invG=()=>st.role!=='seeker'?[]:grps().filter(g=>{const h=home(g.h);return h&&!h.pick&&!cut(g.host)&&g.m.some(x=>x.k===meK()&&!x.ok)});
 const prenoms=ks=>{const L=ks.map(k=>k===meK()?'toi':person(k).first);return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' et '+L[L.length-1]};
 const autres=g=>gens(g).filter(k=>k!==meK()),attend=g=>g.m.filter(x=>!x.ok).map(x=>x.k),direG=(k,t)=>withSeeker(k,d=>(d.notes=d.notes||[]).push(t));
 /* le logement m'est attribué, seul ou avec le groupe choisi */

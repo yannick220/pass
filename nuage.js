@@ -46,7 +46,7 @@ const NU=(()=>{
   /* le CV joint à ma candidature */O.cv=()=>{const m=st.me||{},p=person(K_());return{...(mineur(ageDe(K_()))?{min:true}:{}),first:m.first||'',last:(m.last||'')[0]||'',city:m.city||'',school:m.school||'',cls:m.cls||'',exp:m.exp||[],past:((p.cv||[])[1]||[]).slice(0,20)}};
   const E={
     profils:{pack(){const u=st.users[U];if(!u||!u.first)return{};const o={first:u.first,ini:(u.last||'')[0]||'',photo:u.photo||null,cls:u.cls||'',['r_'+APP]:O.roles||[moiRole()]};if(AL){o.n=moiRole()==='student'?Object.values(st.apps).filter(x=>x==='ok').length:(D.profils&&D.profils.get(U)||{}).n||0;if(st.pro)o.pro={org:st.pro.org||'',types:st.pro.types||[],city:st.pro.city||''}}return{[U]:o}},fus:true},
-    prives:{pack(){const u=st.users[U];return u&&u.first?{[U]:{j:J({last:u.last||'',birth:u.birth||'',school:u.school||'',bio:u.bio||'',cau:u.cau,code:u.code||'',mail:auth.currentUser&&auth.currentUser.email||''})}}:{}}},
+    prives:{pack(){const u=st.users[U];return u&&u.first?{[U]:{j:J({last:u.last||'',birth:u.birth||'',school:u.school||'',bio:u.bio||'',cau:u.cau,bloc:u.bloc&&u.bloc.length?u.bloc:undefined,rg:u.rg,code:u.code||'',mail:auth.currentUser&&auth.currentUser.email||''})}}:{}}},
     etats:{pack:()=>({[`${U}/r/${APP}_${moiRole()}`]:{j:J(etat())}})},
     codes:{pack(){const u=st.users[U];return u&&u.code?{[u.code]:{u:U}}:{}}},
     liens:{pack(){const o={};st.links.forEach(([a,b])=>{const k=[id(a),id(b)].sort(),i=k.join('_');o[i]={k,by:((D.liens||new Map).get(i)||{by:U}).by,ok:true}});(st.reqs||[]).forEach(r=>{const k=[id(r.a),id(r.b)].sort();o[k.join('_')]={k,by:id(r.a),ok:false}});return o},sup:true,
@@ -91,7 +91,7 @@ const NU=(()=>{
     /* un envoi groupé quand des documents dépendent l'un de l'autre, sinon un par un : un refus n'emporte pas le reste */
     const lie=L.filter(x=>['logements','adresses','codes_log'].includes(x.c)&&x.v),seul=L.filter(x=>!lie.includes(x)),ref=x=>R(x.c,...x.i.split('/')),T=[];
     if(lie.length){const b=F.writeBatch(db);lie.forEach(x=>b.set(ref(x),x.v));T.push(b.commit().catch(e=>refus_(lie[0],e)))}
-    const ecris=x=>(x.v?F.setDoc(ref(x),x.v,x.f?{merge:true}:{}):F.deleteDoc(ref(x))).catch(e=>refus_(x,e));
+    const ecris=x=>(x.v?F.setDoc(ref(x),x.v,x.f?{merge:true}:{}):F.deleteDoc(ref(x))).catch(e=>refus_(x,e)).then(()=>{/* parti chez l'administrateur : on ne le garde pas, sinon il repartirait à la prochaine ouverture */if(x.c==='mails'&&!O.chef&&st&&st.mails){st.mails=st.mails.filter(m=>String(m.id)!==x.i);save()}});
     /* l'équipe avant sa candidature, le groupe avant son dossier */const av=seul.filter(x=>['equipes','groupes'].includes(x.c)&&x.v),ap=seul.filter(x=>!av.includes(x));av.forEach(x=>T.push(ecris(x)));ap.forEach(x=>T.push(ecris(x)));
     if(L.some(x=>x.c==='listes'))T.push(eleves_());
     return file=Promise.all([file,...T]).finally(()=>enCours--)};
@@ -99,7 +99,8 @@ const NU=(()=>{
   O.pousse=()=>{pousse()};O.fini=async()=>{await pousse();await file};
   /* liste du lycée → empreintes, seules consultées à l'inscription */
   const emp=async(l,f,b,a)=>{const n=[...mots(l),'|',...mots(f),'|',b].join(' ');return a+'_'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lh:'+n)))};
-  async function eleves_(){const V=new Map((await F.getDocs(F.collection(db,'eleves'))).docs.map(d=>[d.id,cle(d.data())])),N=new Map;for(const a in st.eleves.ans){const fin=new Date(+a.slice(5),7,31).getTime();for(const e of st.eleves.ans[a])if(e.l&&e.b)N.set(await emp(e.l,e.f,e.b,a),{an:a,fin,c:e.c||''})}
+  /* le jour des 16 ans : le serveur refuse une candidature avant */const seize=b=>{const[y,m,d]=b.split('-').map(Number);return new Date(y+16,m-1,d).getTime()};
+  async function eleves_(){const V=new Map((await F.getDocs(F.collection(db,'eleves'))).docs.map(d=>[d.id,cle(d.data())])),N=new Map;for(const a in st.eleves.ans){const fin=new Date(+a.slice(5),7,31).getTime();for(const e of st.eleves.ans[a])if(e.l&&e.b)N.set(await emp(e.l,e.f,e.b,a),{an:a,fin,c:e.c||'',s:seize(e.b)})}
     const T=[...[...N].filter(([i,v])=>V.get(i)!==cle(v)),...[...V.keys()].filter(i=>!N.has(i)).map(i=>[i,null])];for(let i=0;i<T.length;i+=400){const b=F.writeBatch(db);T.slice(i,i+400).forEach(([k,v])=>v?b.set(R('eleves',k),v):b.delete(R('eleves',k)));await b.commit()}O.nbEleves=N.size}
   /* l'élève demande sa validation : le serveur répond oui ou non, sans jamais montrer la liste */
   O.reclame=async()=>{const u=st.users[U];if(!u||!u.first||!u.last||!u.birth||eleveOK())return eleveOK();const a=annee(),k=await emp(u.last,u.first,u.birth,a);if(st.essai===k)return false;const e=await lis('essais',U);
@@ -113,13 +114,13 @@ const NU=(()=>{
   const un=(c,i)=>{const k=c+'/'+i;if(vus.has(k))return;vus.add(k);subs.push(F.onSnapshot(R(c,i),s=>{(D[c]=D[c]||new Map);s.exists()?D[c].set(i,s.data()):D[c].delete(i);if(i===U)CHARGE[c]=true;plan()},()=>{if(i===U)CHARGE[c]=true}))};
   O.ecoute=async()=>{O.stop();O.actif=true;const C=c=>F.collection(db,c),W=F.where,q=F.query;await O.estChef();if(!ses||ses.uid!==U)return;if(st.users[U]){st.users[U].admin=O.chef||undefined}
     O.roles=[...new Set([...(((await lis('profils',U).catch(()=>0))||{})['r_'+APP]||[]),moiRole()])];if(!ses||ses.uid!==U)return;
-    connu={profils:{},prives:{},etats:{},codes:{}};const v=st.users[U];if(v&&v.code&&await lis('codes',v.code).catch(()=>0))connu.codes[v.code]=cle({u:U});
+    connu={profils:{},prives:{},etats:{},codes:{},...(O.chef?{}:{mails:{}})};const v=st.users[U];if(v&&v.code&&await lis('codes',v.code).catch(()=>0))connu.codes[v.code]=cle({u:U});
     un('verifs',U);suis('liens',q(C('liens'),W('k','array-contains',U)));suis('msgs',q(C('msgs'),W('part','array-contains',U)));
     if(O.chef){suis('prives',C('prives'));suis('profils',C('profils'));suis('verifs',C('verifs'));suis('listes',C('listes'));suis('mails',C('mails'))}
     if(AL){suis('config',C('config'));suis('annonces',C('annonces'));if(O.chef){suis('cands',C('cands'));suis('equipes',C('equipes'))}else{suis('cands',q(C('cands'),W('part','array-contains',U)),q(C('cands'),W('own','==',U)));suis('equipes',q(C('equipes'),W('part','array-contains',U)))}}
     else{if(O.chef){suis('logements',C('logements'));suis('dossiers',C('dossiers'));suis('groupes',C('groupes'));suis('adresses',C('adresses'))}else{suis('logements',q(C('logements'),W('vis','==',true)),q(C('logements'),W('own','==',U)),q(C('logements'),W('by','==',U)));suis('dossiers',q(C('dossiers'),W('part','array-contains',U)),q(C('dossiers'),W('own','==',U)));suis('groupes',q(C('groupes'),W('part','array-contains',U)));suis('adresses',q(C('adresses'),W('lu','array-contains',U)))}suis('questions',C('questions'))}
     suis('notifs',q(C('notifs'),W('a','==',U)));
-    O.pousse();if(moiRole()===ROLE_E&&!O.chef)O.reclame().then(ok=>{if(ok){(st.notes=st.notes||[]).push('Ton inscription est validée');plan()}});if(moiRole()==='giver')O.reclame()};
+    ((st.users[U]||{}).bloc||[]).forEach(u=>O.barre(u,true));O.pousse();if(moiRole()===ROLE_E&&!O.chef)O.reclame().then(ok=>{if(ok){(st.notes=st.notes||[]).push('Ton inscription est validée');plan()}});if(moiRole()==='giver')O.reclame()};
   O.stop=()=>{O.actif=false;subs.forEach(f=>f());subs=[];vus.clear();clearTimeout(t);connu={};for(const c in D)delete D[c];for(const c in CHARGE)delete CHARGE[c]};
 
   /* les personnes dont on a besoin : amis, interlocuteurs, candidats, propriétaires */
@@ -168,9 +169,12 @@ const NU=(()=>{
   O.logementParCode=async c=>{const d=await lis('codes_log',c),x=d&&P(d.j);if(!x)return null;let h=st.homes.find(h=>h.id===x.id);if(h)return h;st.users[d.by]={...(st.users[d.by]||{}),...x.qui};h={...x,own:null,by:'u:'+d.by};delete h.qui;return h};
   O.repond=(h)=>{h._rep=1;if(!st.homes.includes(h))st.homes.push(h)};
   O.dis=(k,t)=>{if(id(k)===U)return;if(O.chef)F.setDoc(R('notifs',O.nid()+'_'+id(k).slice(0,6)),{a:id(k),app:APP,t}).catch(()=>{})};
+  /* bloquer : le serveur refuse alors ses messages et ses demandes */
+  O.barre=(u,on)=>{const r=R('blocs',U+'_'+u);(on?F.setDoc(r,{a:U,b:u}):F.deleteDoc(r)).catch(e=>console.warn('nuage : blocage',e.code))};
   /* suppression : mes données d'abord, mon compte ensuite */
   O.efface=async pw=>{const u=auth.currentUser;await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,pw));O.stop();const T=[],q=(c,...w)=>F.getDocs(F.query(F.collection(db,c),F.where(...w))).then(s=>s.docs.map(d=>d.ref)).catch(()=>[]);
-    for(const[c,...w]of[['liens','k','array-contains',U],['annonces','own','==',U],['cands','host','==',U],['equipes','host','==',U],['logements','own','==',U],['logements','by','==',U],['adresses','lu','array-contains',U],['dossiers','u','==',U],['groupes','host','==',U]])T.push(...await q(c,...(c==='cands'||c==='equipes'||c==='groupes'?['part','array-contains',U]:c==='dossiers'?['part','array-contains',U]:w)));
+    for(const[c,...w]of[['liens','k','array-contains',U],['annonces','own','==',U],['cands','host','==',U],['equipes','host','==',U],['logements','own','==',U],['logements','by','==',U],['adresses','lu','array-contains',U],['dossiers','u','==',U],['groupes','host','==',U],['questions','f','==',U],['blocs','a','==',U],['pris','u','==',U]])T.push(...await q(c,...(c==='cands'||c==='equipes'||c==='groupes'?['part','array-contains',U]:c==='dossiers'?['part','array-contains',U]:w)));
+    /* mes messages, dans les deux applis */const ms=await F.getDocs(F.query(F.collection(db,'msgs'),F.where('part','array-contains',U))).then(s=>s.docs.filter(d=>d.data().f.slice(2)===U).map(d=>d.ref)).catch(()=>[]);T.push(...ms);
     const p=await lis('prives',U),code=p&&(P(p.j)||{}).code;await Promise.all(T.map(r=>F.deleteDoc(r).catch(()=>{})));for(const r of['alca_student','alca_pro','pass_seeker','pass_giver','pass_owner'])await F.deleteDoc(R('etats',U,'r',r)).catch(()=>{});if(code)await F.deleteDoc(R('codes',code)).catch(()=>{});await F.deleteDoc(R('verifs',U)).catch(()=>{});await F.deleteDoc(R('prives',U)).catch(()=>{});await F.deleteDoc(R('profils',U)).catch(()=>{});await F.deleteUser(u);vide();U=null};
   O.bloque=async u=>{await F.setDoc(R('bloques',u),{d:Date.now()});for(const c of['profils','prives','verifs'])await F.deleteDoc(R(c,u)).catch(()=>{});for(const[c,ch]of[['annonces','own'],['logements','own'],['cands','host'],['dossiers','u']])(await F.getDocs(F.query(F.collection(db,c),F.where(ch,'==',u)))).docs.forEach(d=>F.deleteDoc(d.ref).catch(()=>{}))};
   O._={D,E,CHARGE,connu:()=>connu,R:()=>R,F:()=>F,db:()=>db};
